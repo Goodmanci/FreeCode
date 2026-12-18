@@ -1,0 +1,25 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Coin above wallet -->
+    <path
+        android:fillColor="#FBBF24"
+        android:pathData="M21,11 m-4.5,0 a4.5,4.5 0 1,0 9,0 a4.5,4.5 0 1,0 -9,0" />
+    <!-- Green cash peeking out -->
+    <path
+        android:fillColor="#22C55E"
+        android:pathData="M15,17 L32,14 L34,21 L15,21 Z" />
+    <!-- Wallet body -->
+    <path
+        android:fillColor="#F472B6"
+        android:pathData="M11,20 C11,17.8 12.8,16 15,16 L33,16 C35.2,16 37,17.8 37,20 L37,35 C37,37.2 35.2,39 33,39 L15,39 C12.8,39 11,37.2 11,35 Z" />
+    <!-- Wallet clasp -->
+    <path
+        android:fillColor="#DB2777"
+        android:pathData="M29,24 L38,24 C39.1,24 40,24.9 40,26 L40,29 C40,30.1 39.1,31 38,31 L29,31 C27.3,31 26,29.7 26,28 L26,27 C26,25.3 27.3,24 29,24 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M31.5,27.5 m-1.8,0 a1.8,1.8 0 1,0 3.6,0 a1.8,1.8 0 1,0 -3.6,0" />
+</vector>

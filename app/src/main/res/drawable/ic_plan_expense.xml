@@ -1,0 +1,24 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Receipt / bill sheet -->
+    <path
+        android:fillColor="#F1F5F9"
+        android:pathData="M13,9 C13,7.3 14.3,6 16,6 L33,6 C34.7,6 36,7.3 36,9 L36,39 L31.5,36 L27,39 L22.5,36 L18,39 L13,36 Z" />
+    <!-- Top header stripe -->
+    <path
+        android:fillColor="#CBD5E1"
+        android:pathData="M17,12 L31,12 L31,15 L17,15 Z" />
+    <path
+        android:fillColor="#CBD5E1"
+        android:pathData="M17,18 L28,18 L28,20.5 L17,20.5 Z" />
+    <!-- Green checkmark badge -->
+    <path
+        android:fillColor="#22C55E"
+        android:pathData="M24,25 m-7.5,0 a7.5,7.5 0 1,0 15,0 a7.5,7.5 0 1,0 -15,0" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M20.2,25.2 L22.8,27.8 L28.2,22.4 L29.6,23.8 L22.8,30.6 L18.8,26.6 Z" />
+</vector>

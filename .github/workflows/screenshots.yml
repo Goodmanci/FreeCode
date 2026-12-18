@@ -1,0 +1,616 @@
+name: Screenshots
+
+# Boots an Android emulator on a GitHub-hosted runner, launches My Finance
+# (com.myfinance.offline), walks the four bottom-nav tabs, saves a PNG of each
+# screen and uploads them as the `android-screenshots` artifact.
+#
+# API 33 (Pixel 6, google_apis) is tried first because it is the cheaper boot.
+# If the emulator cannot boot, install or start the app there, the job falls back
+# to API 34 once. A failure that happens after boot (test/assertion failure) is
+# NOT retried on API 34, so real app failures are not masked.
+#
+# Every attempt leaves a report in attempts/api<N>.txt (outcome + reason) that the
+# run summary renders, so it is clear whether both images failed or only one.
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      api_level:
+        description: 'Emulator API level (auto = try 33, fall back to 34 on boot failure)'
+        type: choice
+        default: auto
+        options: [auto, '34', '33']
+
+concurrency:
+  group: screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write   # only used to post the failure-log comment on same-repo PRs
+
+jobs:
+  android:
+    # KVM (/dev/kvm) is exposed on GitHub-hosted Linux runners for PUBLIC repos only.
+    # On a private repo the emulator has no hardware acceleration and will not boot
+    # in time: make the repo public or move this job to a self-hosted Linux runner
+    # that has KVM.
+    runs-on: ubuntu-latest
+    # Backstop only. Each emulator step has its own timeout-minutes and the capture
+    # script has internal watchdogs, so the job should always end inside a step
+    # (a timed-out step counts as a failure and the diagnostic steps below still run).
+    timeout-minutes: 65
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Set up Gradle 8.2
+        # README.txt: the repo ships gradle-wrapper.properties but no gradle-wrapper.jar,
+        # so CI provisions Gradle 8.2 directly instead of calling ./gradlew.
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.2'
+
+      - name: Build debug and instrumentation APKs
+        # AGP 8.2.2 / compileSdk 34 / build-tools 34.0.0 are preinstalled on ubuntu-latest.
+        run: |
+          # Fresh state for this run's per-attempt reports and diagnostics.
+          rm -rf attempts logs boot-progress.log instrument.log
+          gradle assembleDebug assembleDebugAndroidTest
+
+      # ---------- First choice: API 33 ----------
+      - name: Mark attempt start (API 33)
+        # Stopwatch for the summary: how long the API 33 step actually took.
+        if: ${{ !inputs.api_level || inputs.api_level == 'auto' || inputs.api_level == '33' }}
+        run: |
+          mkdir -p attempts
+          date -u +%s > attempts/api33.start
+
+      - name: Boot emulator and capture screenshots (API 33)
+        id: api33
+        if: ${{ !inputs.api_level || inputs.api_level == 'auto' || inputs.api_level == '33' }}
+        continue-on-error: true
+        # A timed-out step is a failed step, so the diagnostic steps still run afterwards.
+        timeout-minutes: 22
+        env:
+          ATTEMPT_API: '33'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: >-
+            -no-window -gpu swiftshader_indirect -no-snapshot
+            -noaudio -no-boot-anim -no-metrics
+          script: bash scripts/capture-screenshots.sh
+
+      - name: Decide whether to fall back to API 34
+        id: fallback
+        if: steps.api33.outcome == 'failure'
+        env:
+          ATTEMPT_API: '33'
+        run: |
+          ADB="$(command -v adb || echo "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}/platform-tools/adb")"
+          # When did the emulator process come up? Read this BEFORE killing it: the
+          # summary measures boot time from this moment, so the runner's AVD setup is
+          # not counted as boot.
+          killed_emu=""
+          killed_et="$(ps -eo etimes=,args= 2>/dev/null | awk '{ et = $1; $1 = ""; if ($0 ~ /[q]emu-system/) print et }' | sort -n | tail -n 1)"
+          case "$killed_et" in
+            ''|*[!0-9]*) ;;
+            *) killed_emu=$(( $(date -u +%s) - killed_et )) ;;
+          esac
+          if [ -z "$killed_emu" ] && [ -f .ci-state/emu-start-epoch ]; then killed_emu="$(cat .ci-state/emu-start-epoch)"; fi
+
+          # Make sure a half-started emulator is not left holding port 5554 for the next step.
+          timeout 15 "$ADB" emu kill >/dev/null 2>&1 || true
+          pkill -f qemu-system >/dev/null 2>&1 || true
+          # Stop the API 33 stopwatch immediately, so the duration in the summary is the
+          # API 33 step only (not this cleanup/fallback step).
+          mkdir -p attempts
+          date -u +%s > "attempts/api${ATTEMPT_API}.end"
+
+          # If the step was killed (e.g. its 22-minute timeout) before the capture script
+          # could write its report, record why here so the summary still says something useful.
+          # emu-start-epoch / booted-epoch must be copied out before .ci-state is cleaned
+          # below, so the summary can tell "emulator never came up", "still booting" and
+          # "booted, then hung later in the step" apart.
+          if [ ! -f "attempts/api${ATTEMPT_API}.txt" ]; then
+            killed_booted=""
+            if [ -f .ci-state/booted-epoch ]; then killed_booted="$(cat .ci-state/booted-epoch)"; fi
+            {
+              echo "api=${ATTEMPT_API}"
+              echo "outcome=step-killed"
+              if [ -f .ci-state/boot-ok ]; then
+                echo "reason=emulator booted and APKs installed, then the step ended (22-minute timeout or runner kill) before the capture script reported; the test phase had started"
+              elif [ -n "$killed_booted" ]; then
+                echo "reason=emulator booted, then the step ended (22-minute timeout or runner kill) during install/setup, before the test phase"
+              elif [ -n "$killed_emu" ]; then
+                echo "reason=emulator process started, then the step ended (22-minute timeout or runner kill) while still booting; the test phase was never reached"
+              else
+                echo "reason=step ended (22-minute timeout or runner kill) during the runner's AVD setup, before the emulator process started"
+              fi
+              echo "script_start_epoch="
+              echo "emu_start_epoch=${killed_emu}"
+              echo "booted_epoch=${killed_booted}"
+              echo "elapsed_s=unknown"
+            } > "attempts/api${ATTEMPT_API}.txt"
+          fi
+          if [ -f boot-progress.log ] && [ ! -f "attempts/api${ATTEMPT_API}-boot-progress.log" ]; then
+            cp boot-progress.log "attempts/api${ATTEMPT_API}-boot-progress.log"
+          fi
+
+          step_note=""
+          if [ -f "attempts/api${ATTEMPT_API}.start" ]; then
+            step_s=$(( $(cat "attempts/api${ATTEMPT_API}.end") - $(cat "attempts/api${ATTEMPT_API}.start") ))
+            [ "$step_s" -lt 0 ] && step_s=0
+            step_note=" (step took ${step_s}s)"
+          fi
+          echo "API 33 attempt: $(sed -n 's/^outcome=//p; s/^reason=//p' "attempts/api${ATTEMPT_API}.txt" | paste -sd' ' -)${step_note}"
+
+          if [ -f .ci-state/boot-ok ]; then
+            echo "API 33 booted and installed fine; the failure is in the app/test. Not retrying on API 34."
+            echo "fallback=false" >> "$GITHUB_OUTPUT"
+            # Real failure: do not let continue-on-error hide it.
+            exit 1
+          elif [ "${{ inputs.api_level }}" = "33" ]; then
+            echo "API 33 was explicitly requested; not falling back to API 34."
+            echo "fallback=false" >> "$GITHUB_OUTPUT"
+            exit 1
+          else
+            echo "API 33 emulator never reached the test phase. Falling back to API 34."
+            # Clean what the next attempt will recreate; attempts/ is kept on purpose.
+            rm -rf screenshots .ci-state
+            echo "fallback=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # ---------- Fallback (or explicit choice): API 34 ----------
+      - name: Mark attempt start (API 34)
+        if: >-
+          inputs.api_level == '34' ||
+          (inputs.api_level != '33' && steps.fallback.outputs.fallback == 'true')
+        run: |
+          mkdir -p attempts
+          date -u +%s > attempts/api34.start
+
+      - name: Boot emulator and capture screenshots (API 34)
+        id: api34
+        if: >-
+          inputs.api_level == '34' ||
+          (inputs.api_level != '33' && steps.fallback.outputs.fallback == 'true')
+        timeout-minutes: 22
+        env:
+          ATTEMPT_API: '34'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: >-
+            -no-window -gpu swiftshader_indirect -no-snapshot
+            -noaudio -no-boot-anim -no-metrics
+          script: bash scripts/capture-screenshots.sh
+
+      - name: Write run summary (image used, result of each attempt)
+        if: always()
+        env:
+          OUT33: ${{ steps.api33.outcome }}
+          OUT34: ${{ steps.api34.outcome }}
+        run: |
+          set +e
+          mkdir -p attempts
+
+          # seconds -> "6m 12s" / "42s" / "1h 03m 05s"
+          dur() {
+            local s="$1"
+            if [ "$s" -ge 3600 ]; then printf '%dh %02dm %02ds' $((s/3600)) $((s%3600/60)) $((s%60))
+            elif [ "$s" -ge 60 ]; then printf '%dm %02ds' $((s/60)) $((s%60))
+            else printf '%ds' "$s"; fi
+          }
+
+          # Close the stopwatch for every attempt that started but has no end marker yet
+          # (API 33 when it succeeded, API 34 always: nothing runs between that step and this one).
+          now="$(date -u +%s)"
+          for api in 33 34; do
+            if [ -f "attempts/api$api.start" ] && [ ! -f "attempts/api$api.end" ]; then
+              echo "$now" > "attempts/api$api.end"
+            fi
+          done
+
+          # Which attempt ran last: its .ci-state files (booted-epoch / boot-ok / emu-start-epoch) are still on disk.
+          last_api=""
+          if [ -f attempts/api34.start ]; then last_api=34; elif [ -f attempts/api33.start ]; then last_api=33; fi
+
+          # Epoch at which the emulator process started, from `ps` etimes. Only works while
+          # the emulator process is still alive (e.g. API 34 hit its timeout and the runner
+          # has not reaped it yet). Prints nothing and fails if no qemu-system process.
+          emu_start_now() {
+            local et
+            et="$(ps -eo etimes=,args= 2>/dev/null | awk '{ et = $1; $1 = ""; if ($0 ~ /[q]emu-system/) print et }' | sort -n | tail -n 1)"
+            case "$et" in ''|*[!0-9]*) return 1 ;; esac
+            echo $(( $(date -u +%s) - et ))
+          }
+
+          # A step can end without a report (killed at its 22-minute timeout, or the
+          # emulator-runner action failed before the script started). Synthesize one.
+          # emu-start-epoch / booted-epoch let the summary still say whether the emulator
+          # process started, whether boot completed, or whether it hung after booting.
+          synth() {
+            local api="$1" out="$2" f="attempts/api$1.txt"
+            [ -f "$f" ] && return 0
+            local kb="" kok="" kemu=""
+            if [ "$api" = "$last_api" ]; then
+              [ -f .ci-state/booted-epoch ] && kb="$(cat .ci-state/booted-epoch)"
+              [ -f .ci-state/boot-ok ] && kok=1
+              [ -f .ci-state/emu-start-epoch ] && kemu="$(cat .ci-state/emu-start-epoch)"
+              [ -z "$kemu" ] && kemu="$(emu_start_now)"
+            fi
+            case "$out" in
+              failure)
+                {
+                  echo "api=$api"
+                  echo "outcome=step-killed"
+                  if [ -n "$kok" ]; then
+                    echo "reason=emulator booted and APKs installed, then the step ended (22-minute timeout or runner kill) before the capture script reported; the test phase had started"
+                  elif [ -n "$kb" ]; then
+                    echo "reason=emulator booted, then the step ended (22-minute timeout or runner kill) during install/setup, before the test phase"
+                  elif [ -n "$kemu" ]; then
+                    echo "reason=emulator process started, then the step ended (22-minute timeout or runner kill) while still booting; the test phase was never reached"
+                  else
+                    echo "reason=step ended (22-minute timeout or runner kill) during the runner's AVD setup, before the emulator process started"
+                  fi
+                  echo "emu_start_epoch=${kemu}"
+                  echo "booted_epoch=${kb}"
+                } > "$f" ;;
+              success)
+                {
+                  echo "api=$api"
+                  echo "outcome=unknown"
+                  echo "reason=capture script exited 0 but wrote no report"
+                } > "$f" ;;
+              cancelled)
+                {
+                  echo "api=$api"
+                  echo "outcome=cancelled"
+                  echo "reason=step was cancelled (a newer run on the same ref replaced it)"
+                } > "$f" ;;
+            esac
+          }
+          synth 33 "$OUT33"
+          synth 34 "$OUT34"
+
+          {
+            echo "## Screenshots"
+            echo ""
+            echo "### Emulator attempts"
+            echo ""
+            ran_fail=0
+            ran_ok=0
+            for api in 33 34; do
+              f="attempts/api$api.txt"
+              if [ ! -f "$f" ]; then
+                echo "- API $api — not run"
+                continue
+              fi
+              outcome="$(sed -n 's/^outcome=//p' "$f" | head -n 1)"
+              reason="$(sed -n 's/^reason=//p' "$f" | head -n 1)"
+              booted_epoch="$(sed -n 's/^booted_epoch=//p' "$f" | head -n 1)"
+              emu_start_epoch="$(sed -n 's/^emu_start_epoch=//p' "$f" | head -n 1)"
+              # If a report carries no emu_start_epoch (older synth path), try the live process.
+              if [ -z "$emu_start_epoch" ] && [ "$api" = "$last_api" ]; then
+                emu_start_epoch="$(emu_start_now)"
+              fi
+              # Numbers (all from epoch timestamps):
+              #   step_s: marker start -> marker end, the whole emulator step (only context
+              #           for the 22m cap; not called "boot").
+              #   avd_s : marker start -> emulator process start = the runner's AVD setup and
+              #           emulator launch (excluded from boot time).
+              #   boot_s: emulator process start -> the moment sys.boot_completed flipped = boot.
+              step_s="" avd_s="" boot_s=""
+              start_s=""
+              if [ -f "attempts/api$api.start" ] && [ -f "attempts/api$api.end" ]; then
+                start_s="$(cat "attempts/api$api.start")"
+                step_s=$(( $(cat "attempts/api$api.end") - start_s ))
+                [ "$step_s" -lt 0 ] && step_s=0
+              fi
+              if [ -n "$emu_start_epoch" ] && [ -n "$start_s" ]; then
+                avd_s=$(( emu_start_epoch - start_s ))
+                [ "$avd_s" -lt 0 ] && avd_s=0
+              fi
+              if [ -n "$booted_epoch" ] && [ -n "$emu_start_epoch" ]; then
+                boot_s=$(( booted_epoch - emu_start_epoch ))
+                [ "$boot_s" -lt 0 ] && boot_s=0
+              fi
+              if [ -n "$boot_s" ] && [ -n "$avd_s" ] && [ -n "$step_s" ]; then
+                timing="boot took $(dur "$boot_s") (emulator process up $(dur "$avd_s") after the step started); step ended after $(dur "$step_s") of the 22m cap"
+              elif [ -n "$boot_s" ] && [ -n "$step_s" ]; then
+                timing="boot took $(dur "$boot_s"); step ended after $(dur "$step_s") of the 22m cap"
+              elif [ -n "$avd_s" ] && [ -n "$step_s" ]; then
+                timing="emulator process up $(dur "$avd_s") after the step started, but boot never completed; step ended after $(dur "$step_s") of the 22m cap"
+              elif [ -n "$step_s" ]; then
+                timing="emulator process never started (runner AVD setup); step ended after $(dur "$step_s") of the 22m cap"
+              elif [ -n "$boot_s" ]; then
+                timing="boot took $(dur "$boot_s")"
+              else
+                timing="timing unknown"
+              fi
+              # Persist the derived numbers for the PR comment script (and the failure-logs artifact).
+              if [ -n "$step_s" ]; then
+                grep -v -E '^(step_s|avd_s|boot_s)=' "$f" > "$f.tmp" 2>/dev/null && mv "$f.tmp" "$f"
+                echo "step_s=$step_s" >> "$f"
+                [ -n "$avd_s" ] && echo "avd_s=$avd_s" >> "$f"
+                [ -n "$boot_s" ] && echo "boot_s=$boot_s" >> "$f"
+                true
+              fi
+              if [ "$outcome" = "success" ]; then
+                ran_ok=$((ran_ok + 1))
+                echo "- **API $api — SUCCESS** (${timing})${reason:+ — $reason}"
+              else
+                ran_fail=$((ran_fail + 1))
+                echo "- **API $api — FAILED** (\`$outcome\`; ${timing})${reason:+ — $reason}"
+              fi
+            done
+            echo ""
+            if [ "$ran_ok" -eq 0 ] && [ "$ran_fail" -ge 2 ]; then
+              echo "**Both images failed — no screenshots were produced.**"
+              echo ""
+            elif [ "$ran_ok" -eq 0 ] && [ "$ran_fail" -eq 1 ]; then
+              echo "**The single attempted image failed — no screenshots were produced.**"
+              echo ""
+            fi
+            if [ "$ran_ok" -ge 1 ] && [ -f screenshots/emulator-info.txt ]; then
+              echo "### Image that produced the screenshots"
+              echo '```'
+              cat screenshots/emulator-info.txt
+              echo '```'
+            elif [ -f screenshots/emulator-info.txt ]; then
+              echo "### Last image that booted (no screenshots were captured)"
+              echo '```'
+              cat screenshots/emulator-info.txt
+              echo '```'
+            else
+              echo "No emulator-info.txt was produced (no image reached the test phase)."
+            fi
+            echo ""
+            echo "step outcomes: api33=$OUT33 api34=$OUT34"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-screenshots
+          path: screenshots/
+          if-no-files-found: warn
+          retention-days: 14
+
+      # ---------- Failure diagnostics ----------
+      - name: Collect failure logs
+        # failure() also covers a step that hit its timeout-minutes.
+        if: failure() || cancelled()
+        run: |
+          # Diagnostics must never abort half-way: keep going whatever adb/emulator report.
+          set +e
+          ADB="$(command -v adb || echo "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}/platform-tools/adb")"
+          mkdir -p logs
+          {
+            echo "== per-attempt results"
+            for f in attempts/api*.txt; do
+              [ -f "$f" ] || continue
+              echo "-- $f"; cat "$f"
+            done
+            echo
+            echo "== capture script progress (boot-progress.log)"
+            if [ -f boot-progress.log ]; then tail -n 40 boot-progress.log; else echo "boot-progress.log not found (script never started)"; fi
+            echo
+            echo "== adb devices"
+            "$ADB" devices -l 2>&1
+            echo
+            echo "== emulator process"
+            pgrep -af qemu-system | head -n 3 || echo "no qemu-system process running"
+            echo
+            echo "== AVD directory"
+            ls -la ~/.android/avd 2>&1 | head -n 20
+            for f in $(find ~/.android/avd -maxdepth 3 -name '*.log' 2>/dev/null | head -n 5); do
+              echo; echo "== tail $f"; tail -n 60 "$f"
+            done
+            echo
+            echo "== device state / logcat"
+            if timeout 15 "$ADB" get-state >/dev/null 2>&1; then
+              echo "sdk=$("$ADB" shell getprop ro.build.version.sdk 2>&1 | tr -d '\r')"
+              echo "boot_completed=$("$ADB" shell getprop sys.boot_completed 2>&1 | tr -d '\r')"
+              echo "-- logcat (last 200 lines, all buffers)"
+              timeout 25 "$ADB" logcat -d -b all -v brief 2>&1 | tail -n 200
+            else
+              echo "Device not reachable via adb (emulator never came online)."
+            fi
+            if [ -f .ci-state/boot-ok ]; then
+              echo "boot-ok marker: present (emulator booted, APKs installed)"
+            else
+              echo "boot-ok marker: absent (failed before the test phase)"
+            fi
+          } > logs/emulator-boot.log 2>&1
+
+          if [ -f instrument.log ]; then cp instrument.log logs/instrument.log; fi
+          if [ -f boot-progress.log ]; then cp boot-progress.log logs/boot-progress.log; fi
+          if [ -d attempts ]; then cp -r attempts logs/attempts; fi
+          echo "== collected:"; ls -la logs
+
+      - name: Show failure logs in the run summary
+        if: failure() || cancelled()
+        run: |
+          set +e
+          {
+            echo ""
+            echo "## Failure logs"
+            echo ""
+            echo "Job status: ${{ job.status }} (a timed-out step shows up as a failure here)."
+            echo ""
+            # One line per attempt with the raw fields side by side, so a run that hit the
+            # 22-minute cap shows at a glance how much was AVD setup, how much was boot,
+            # and how much was everything else (install / test / cleanup).
+            # These per-second fields are written into attempts/api<N>.txt by the
+            # "Write run summary" step above (which runs even on failure).
+            echo "### Attempt timing (seconds)"
+            echo ""
+            # Keep the table narrow (short headers, raw seconds) so all five columns fit in
+            # the summary panel without horizontal scrolling; the legend below explains them.
+            echo "| API | outcome | avd_s | boot_s | step_s |"
+            echo "|---|---|---|---|---|"
+            for api in 33 34; do
+              f="attempts/api$api.txt"
+              if [ ! -f "$f" ]; then
+                echo "| $api | not run | — | — | — |"
+                continue
+              fi
+              a_out="$(sed -n 's/^outcome=//p' "$f" | head -n 1)"
+              a_avd="$(sed -n 's/^avd_s=//p' "$f" | head -n 1)"
+              a_boot="$(sed -n 's/^boot_s=//p' "$f" | head -n 1)"
+              a_step="$(sed -n 's/^step_s=//p' "$f" | head -n 1)"
+              [ -z "$a_avd" ] && a_avd="—"
+              [ -z "$a_boot" ] && a_boot="—"
+              [ -z "$a_step" ] && a_step="—"
+              echo "| $api | \`$a_out\` | $a_avd | $a_boot | $a_step |"
+            done
+            echo ""
+            # Also print the raw key=value fields verbatim for copy/paste and grepping.
+            for api in 33 34; do
+              f="attempts/api$api.txt"
+              [ -f "$f" ] || continue
+              echo "- API $api: \`outcome=$(sed -n 's/^outcome=//p' "$f" | head -n 1) avd_s=$(sed -n 's/^avd_s=//p' "$f" | head -n 1) boot_s=$(sed -n 's/^boot_s=//p' "$f" | head -n 1) step_s=$(sed -n 's/^step_s=//p' "$f" | head -n 1)\`"
+            done
+            echo ""
+            echo "All values in seconds; the step cap is 22 min = 1320."
+            echo ""
+            echo "- **avd_s** — start of the emulator step → the emulator (qemu-system) process came up: the runner's AVD setup/launch, excluded from boot time."
+            echo "- **boot_s** — emulator process came up → sys.boot_completed=1 (\`—\` when boot never completed)."
+            echo "- **step_s** — the whole emulator step (AVD setup + boot + install + test + cleanup) against the 22-minute cap; \`step_s − avd_s − boot_s\` is install + test + cleanup."
+            echo ""
+            if [ -f logs/boot-progress.log ]; then
+              echo "### Capture script progress (last 25 lines)"
+              echo '```'
+              tail -n 25 logs/boot-progress.log
+              echo '```'
+            fi
+            if [ -f logs/instrument.log ]; then
+              echo "### instrument.log (last 60 lines)"
+              echo '```'
+              tail -n 60 logs/instrument.log
+              echo '```'
+            else
+              echo "_instrument.log was not produced (the test never started)._"
+              echo ""
+            fi
+            if [ -f logs/emulator-boot.log ]; then
+              echo "### emulator boot / logcat (last 80 lines)"
+              echo '```'
+              tail -n 80 logs/emulator-boot.log
+              echo '```'
+            fi
+            echo "Full files are in the \`failure-logs\` artifact; the emulator-runner step logs are on this run page."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Comment failure logs on the PR
+        # Fork PRs get a read-only token, so only comment on same-repo PRs.
+        # failure() includes a step that hit its timeout-minutes.
+        if: >-
+          failure() &&
+          github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/github-script@v7
+        env:
+          INSTRUMENT_LOG: logs/instrument.log
+          BOOT_LOG: logs/emulator-boot.log
+          ATTEMPTS_DIR: attempts
+        with:
+          script: |
+            const fs = require('fs');
+            const marker = '<!-- screenshots-ci-failure -->';
+            const clip = (p, n) => fs.existsSync(p)
+              ? fs.readFileSync(p, 'utf8').split('\n').slice(-n).join('\n').replace(/```/g, 'ˋˋˋ').slice(-3500)
+              : '(not produced)';
+            const attemptsDir = process.env.ATTEMPTS_DIR || 'attempts';
+            const fmt = (secs) => {
+              if (!Number.isFinite(secs)) return '';
+              if (secs >= 3600) return `${Math.floor(secs / 3600)}h ${String(Math.floor((secs % 3600) / 60)).padStart(2, '0')}m ${String(secs % 60).padStart(2, '0')}s`;
+              return secs >= 60 ? `${Math.floor(secs / 60)}m ${String(secs % 60).padStart(2, '0')}s` : `${secs}s`;
+            };
+            // boot_s (emulator process start -> sys.boot_completed), avd_s (step start ->
+            // emulator process start) and step_s (whole emulator step) are written into
+            // attempts/api<N>.txt by the run-summary step.
+            const timingOf = (txt) => {
+              const num = (k) => { const m = txt.match(new RegExp('^' + k + '=(.*)$', 'm')); return m && m[1].trim() !== '' ? Number(m[1]) : NaN; };
+              const boot = num('boot_s'), avd = num('avd_s'), step = num('step_s');
+              const avdNote = Number.isFinite(avd) ? ` (emulator process up ${fmt(avd)} after the step started)` : '';
+              if (Number.isFinite(boot) && Number.isFinite(step)) return `boot took ${fmt(boot)}${avdNote}, step total ${fmt(step)}`;
+              if (Number.isFinite(avd) && Number.isFinite(step)) return `emulator process up ${fmt(avd)} after the step started, boot never completed, step total ${fmt(step)}`;
+              if (Number.isFinite(step)) return `emulator process never started (runner AVD setup), step total ${fmt(step)}`;
+              if (Number.isFinite(boot)) return `boot took ${fmt(boot)}${avdNote}`;
+              return '';
+            };
+            const attemptLines = ['33', '34'].map((api) => {
+              const p = `${attemptsDir}/api${api}.txt`;
+              if (!fs.existsSync(p)) return `- API ${api}: not run`;
+              const txt = fs.readFileSync(p, 'utf8');
+              const get = (k) => ((txt.match(new RegExp('^' + k + '=(.*)$', 'm')) || [])[1] || '').replace(/```/g, '').slice(0, 300);
+              const outcome = get('outcome');
+              const t = timingOf(txt);
+              return `- API ${api}: **${outcome === 'success' ? 'SUCCESS' : 'FAILED (' + outcome + ')'}**${t ? ' — ' + t : ''}${get('reason') ? ' — ' + get('reason') : ''}`;
+            });
+            const runUrl = `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`;
+            const body = [
+              marker,
+              '### Screenshots CI failed',
+              '',
+              '**Emulator attempts**',
+              ...attemptLines,
+              '',
+              '**instrument.log (tail)**',
+              '```',
+              clip(process.env.INSTRUMENT_LOG, 60),
+              '```',
+              '**emulator boot / logcat (tail)**',
+              '```',
+              clip(process.env.BOOT_LOG, 80),
+              '```',
+              `Full logs: the \`failure-logs\` artifact, or the [job log](${runUrl}).`,
+            ].join('\n');
+            const { data: comments } = await github.rest.issues.listComments({
+              ...context.repo, issue_number: context.issue.number, per_page: 100
+            });
+            const prev = comments.find(c => c.body && c.body.includes(marker));
+            if (prev) {
+              await github.rest.issues.updateComment({ ...context.repo, comment_id: prev.id, body });
+            } else {
+              await github.rest.issues.createComment({ ...context.repo, issue_number: context.issue.number, body });
+            }
+
+      - name: Upload failure logs
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: failure-logs
+          path: logs/
+          if-no-files-found: warn
+          retention-days: 14

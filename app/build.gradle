@@ -1,0 +1,42 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.myfinance.offline'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.myfinance.offline'
+        minSdk 24
+        targetSdk 34
+        versionCode 65
+        versionName '10.0-neo'
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+    }
+    buildTypes { release { minifyEnabled false } }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+        encoding 'UTF-8'
+    }
+    sourceSets {
+        // One Espresso test, run two ways: on a phone (androidTest) and on the JVM (test).
+        test { java.srcDirs += 'src/sharedTest/java' }
+        androidTest { java.srcDirs += 'src/sharedTest/java' }
+    }
+    testOptions {
+        unitTests {
+            includeAndroidResources = true
+        }
+    }
+}
+
+dependencies {
+    androidTestImplementation 'androidx.test.ext:junit:1.1.5'
+    androidTestImplementation 'androidx.test:runner:1.5.2'
+    androidTestImplementation 'androidx.test:rules:1.5.0'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
+
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.13'
+    testImplementation 'androidx.test.ext:junit:1.1.5'
+    testImplementation 'androidx.test:core:1.5.0'
+    testImplementation 'androidx.test.espresso:espresso-core:3.5.1'
+}

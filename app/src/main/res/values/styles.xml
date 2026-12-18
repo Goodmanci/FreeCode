@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="MFDialogAnim">
+        <item name="android:windowEnterAnimation">@anim/mf_dialog_in</item>
+        <item name="android:windowExitAnimation">@anim/mf_dialog_out</item>
+    </style>
+
+    <style name="MFDialogAnim.SoftLedger" parent="MFDialogAnim">
+        <item name="android:windowEnterAnimation">@anim/mf_sl_dialog_in</item>
+        <item name="android:windowExitAnimation">@anim/mf_sl_dialog_out</item>
+    </style>
+
+    <style name="MFSheetAnim.SoftLedger" parent="">
+        <item name="android:windowEnterAnimation">@anim/mf_sl_sheet_in</item>
+        <item name="android:windowExitAnimation">@anim/mf_sl_sheet_out</item>
+    </style>
+
+    <style name="MF.Dialog.Dark" parent="android:Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">#A855F7</item>
+        <item name="android:windowBackground">@drawable/mf_dialog_bg_dark</item>
+        <item name="android:windowAnimationStyle">@style/MFDialogAnim</item>
+        <item name="android:backgroundDimAmount">0.70</item>
+        <item name="android:textColorPrimary">#F5F3FF</item>
+        <item name="android:textColorSecondary">#B2A4CC</item>
+    </style>
+
+    <style name="MF.Dialog.Light" parent="android:Theme.Material.Light.Dialog.Alert">
+        <item name="android:colorAccent">#6D28D9</item>
+        <item name="android:windowBackground">@drawable/mf_dialog_bg_light</item>
+        <item name="android:windowAnimationStyle">@style/MFDialogAnim</item>
+        <item name="android:backgroundDimAmount">0.45</item>
+        <item name="android:textColorPrimary">#181029</item>
+        <item name="android:textColorSecondary">#6B5D85</item>
+    </style>
+
+    <!-- Theme 4: Soft Ledger (isolated light & dark appearances matching HTML reference) -->
+    <style name="MF.Dialog.SoftLedger.Dark" parent="android:Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">#8C9FFF</item>
+        <item name="android:windowBackground">@drawable/mf_sl_dialog_bg_dark</item>
+        <item name="android:windowAnimationStyle">@style/MFDialogAnim.SoftLedger</item>
+        <item name="android:backgroundDimAmount">0.62</item>
+        <item name="android:textColorPrimary">#E7EAF1</item>
+        <item name="android:textColorSecondary">#A4ABBB</item>
+    </style>
+
+    <style name="MF.Dialog.SoftLedger.Light" parent="android:Theme.Material.Light.Dialog.Alert">
+        <item name="android:colorAccent">#4C6BF5</item>
+        <item name="android:windowBackground">@drawable/mf_sl_dialog_bg_light</item>
+        <item name="android:windowAnimationStyle">@style/MFDialogAnim.SoftLedger</item>
+        <item name="android:backgroundDimAmount">0.42</item>
+        <item name="android:textColorPrimary">#1D232E</item>
+        <item name="android:textColorSecondary">#596276</item>
+    </style>
+
+    <style name="MF.Theme.Dark" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorAccent">#A855F7</item>
+        <item name="android:colorPrimary">#160724</item>
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:alertDialogTheme">@style/MF.Dialog.Dark</item>
+    </style>
+
+    <style name="MF.Theme.Light" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">#6D28D9</item>
+        <item name="android:colorPrimary">#FFFFFF</item>
+        <item name="android:windowBackground">@android:color/white</item>
+        <item name="android:alertDialogTheme">@style/MF.Dialog.Light</item>
+    </style>
+
+    <style name="MF.Theme.SoftLedger.Dark" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorAccent">#8C9FFF</item>
+        <item name="android:colorPrimary">#23262B</item>
+        <item name="android:colorPrimaryDark">#1B1E23</item>
+        <item name="android:windowBackground">#1B1E23</item>
+        <item name="android:alertDialogTheme">@style/MF.Dialog.SoftLedger.Dark</item>
+        <item name="android:datePickerDialogTheme">@style/MF.Dialog.SoftLedger.Dark</item>
+    </style>
+
+    <style name="MF.Theme.SoftLedger.Light" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">#4C6BF5</item>
+        <item name="android:colorPrimary">#E9EDF2</item>
+        <item name="android:colorPrimaryDark">#E9EDF2</item>
+        <item name="android:windowBackground">#E9EDF2</item>
+        <item name="android:alertDialogTheme">@style/MF.Dialog.SoftLedger.Light</item>
+        <item name="android:datePickerDialogTheme">@style/MF.Dialog.SoftLedger.Light</item>
+    </style>
+</resources>
