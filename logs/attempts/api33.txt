@@ -1,0 +1,11 @@
+api=33
+outcome=test-timeout
+reason=ScreenshotTest did not finish within 540s (22 screenshot(s) captured before the timeout)
+script_start_epoch=1797656190
+emu_start_epoch=1797656141
+booted_epoch=1797656190
+elapsed_s=556
+finished_utc=2026-12-19T05:05:46Z
+step_s=674
+avd_s=67
+boot_s=49

@@ -1,0 +1,16 @@
+ScreenshotTest report
+steps=13 failed=3 updated_ms=1797656574393
+
+PASS S01 launch, security audit, home first screen
+PASS S02 home: swipe up (scroll down)
+PASS S03 home: swipe down to the top
+PASS S04 home: tap Expenses tile -> Add expense dialog
+PASS S05 expense dialog: amount, payment-method pills, notes
+PASS S06 expense dialog: Save, verify in Recent transactions
+PASS S07 home: nav Home, tap Income tile -> Add income dialog
+PASS S08 income dialog: amount, Bank transfer > SBI, notes
+PASS S09 income dialog: Save, verify in Recent transactions
+FAIL S10 home: tap Expenses tile, pick category Other in the spinner — RootViewWithoutFocusException: Waited for the root of the view hierarchy to have window focus and not request layout for 10 seconds. If you specified a non default root matcher, it may be picking a root that never takes focus. Root: Root{application-window-token=android.view.ViewRootImpl$W@8e9da60, window-token=android.view.ViewRootImpl$W@8e9da60, has-window-focus=false, layout-params-type=2, layo…
+FAIL S11 expense dialog: custom category name + amount, Save — RootViewWithoutFocusException: Waited for the root of the view hierarchy to have window focus and not request layout for 10 seconds. If you specified a non default root matcher, it may be picking a root that never takes focus. Root: Root{application-window-token=android.view.ViewRootImpl$W@8e9da60, window-token=android.view.ViewRootImpl$W@8e9da60, has-window-focus=false, layout-params-type=2, layo…
+FAIL S12 home: swipe left across the header -> Budgets — AssertionError: horizontal swipe-left on Home did not open Budgets (used the nav bar fallback)
+PASS S13 budgets: swipe down to top, swipe up, swipe back down

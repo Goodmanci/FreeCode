@@ -1,0 +1,1011 @@
+ScreenshotTest observations
+format: [S01 name] PASS/FAIL, then notes; 'shot ...' lines are followed by the layout audit of that screenshot
+notes: latencies are measured by polling every ~8-15 ms (add ~20-50 ms polling overhead); swipes are real injected touches
+
+[S01 launch, security audit, home first screen] PASS
+    - ActivityScenario.launch() returned in 2449 ms (activity created, resumed, first frame requested)
+    - first screen ('TOTAL BALANCE' on the page): 3 ms
+  app: com.myfinance.offline versionName=10.0-neo targetSdk=34 minSdk=24
+  allowBackup=no (clean)
+  debuggable=yes (debug build - expected in CI)
+  usesCleartextTraffic=YES (http:// allowed - needed for local NAS URLs; credentials are refused over http to non-local hosts)
+  permissions (0):
+  exported activity: com.myfinance.offline.MainActivity
+  components: total=1 exported=1
+    - shot 01-home.png: 1080x2400 px, 292747 bytes; screenshot+PNG encode took 699 ms after the 1100 ms settle pause
+  screen 1080x2209 px | density 2.63 | logical 411x842 dp | fontScale 1.00
+  views: total=75 visible=60 text=17 clickable=13
+  scroll: ScrollView at top=302dp, offset y=0px, range 0..0px (content 535dp, viewport 675dp)
+  touch targets below 48dp (4):
+    - (no label ImageButton) 30x30dp at y=67dp
+    - (no label ImageButton) 30x30dp at y=67dp
+    - (no label ImageButton) 30x30dp at y=67dp
+    - (no label ImageButton) 30x30dp at y=67dp
+  tap rows (same vertical centre, +/-4px) (4):
+    - y=82dp: (no label ImageButton) 30x30dp | (no label ImageButton) 30x30dp gap 4dp | (no label ImageButton) 30x30dp gap 4dp | (no label ImageButton) 30x30dp gap 4dp | height delta 0px | span x=254..384dp
+    - y=330dp: Income 182x119dp | Expenses 182x119dp gap 16dp | height delta 0px | span x=16..395dp
+    - y=463dp: Debt 182x119dp | UPI 182x119dp gap 16dp | height delta 0px | span x=16..395dp
+    - y=837dp: Home 88x50dp | Budgets 88x50dp gap 0dp | Insights 88x50dp gap 0dp | Profile 88x50dp gap 0dp | height delta 0px | span x=30..382dp
+  visible texts (17, top to bottom):
+    y=  69dp x=  16.. 234dp  17.9sp #1D232E MY FINANCE
+    y= 157dp x=  38.. 374dp  11.0sp #535D72 TOTAL BALANCE
+    y= 173dp x=  38.. 374dp  34.0sp #1D232E ₹0.00
+    y= 336dp x=  32.. 182dp  13.0sp #1D232E Income
+    y= 336dp x= 230.. 379dp  13.0sp #1D232E Expenses
+    y= 351dp x=  32.. 182dp  16.0sp #176B53 ₹0.00
+    y= 351dp x= 230.. 379dp  16.0sp #B2373D ₹0.00
+    y= 469dp x=  32.. 182dp  13.0sp #1D232E Debt
+    y= 469dp x= 230.. 379dp  13.0sp #1D232E UPI
+    y= 484dp x=  32.. 182dp  16.0sp #4C6BF5 ₹0.00
+    y= 484dp x= 230.. 379dp  16.0sp #3C8DBF ₹0.00
+    y= 555dp x=  36.. 376dp  13.0sp #535D72 Recent transactions
+    y= 584dp x=  36.. 376dp  13.0sp #535D72 Nothing yet. Add your first income or expense...
+    y= 839dp x=  58..  89dp  11.0sp #3C8DBF Home
+    y= 839dp x= 140.. 183dp  11.0sp #535D72 Budgets
+    y= 839dp x= 229.. 270dp  11.0sp #535D72 Insights
+    y= 839dp x= 321.. 355dp  11.0sp #535D72 Profile
+  tap targets (12, top to bottom):
+    y=  67dp x= 254.. 283dp  30x30 dp ImageButton  (no label ImageButton)
+    y=  67dp x= 287.. 317dp  30x30 dp ImageButton  (no label ImageButton)
+    y=  67dp x= 321.. 350dp  30x30 dp ImageButton  (no label ImageButton)
+    y=  67dp x= 354.. 384dp  30x30 dp ImageButton  (no label ImageButton)
+    y= 271dp x=  16.. 198dp 182x119dp              Income
+    y= 271dp x= 214.. 395dp 182x119dp              Expenses
+    y= 404dp x=  16.. 198dp 182x119dp              Debt
+    y= 404dp x= 214.. 395dp 182x119dp              UPI
+    y= 812dp x=  30.. 118dp  88x50 dp LinearLayout Home
+    y= 812dp x= 118.. 206dp  88x50 dp LinearLayout Budgets
+    y= 812dp x= 206.. 294dp  88x50 dp LinearLayout Insights
+    y= 812dp x= 294.. 382dp  88x50 dp LinearLayout Profile
+
+[S02 home: swipe up (scroll down)] PASS
+    - swipe up on Home: from (540,1723) to (540,928) px in 320 ms
+    -   scrollY: before=0, during drag=[0 0 0 0 0 0 0 0 0 0 0 0] (px), at release=0, after release=[none], final=0; animated by 0 px (0 dp) (stopped at release — no fling/scroll animation)
+    -   moved +0 px (+0 dp); scrollable range 0..0 px (0 dp); settled 0 ms after release [page fits on screen — nothing to scroll]
+    - shot 02-home-scrolled.png: 1080x2400 px, 293362 bytes; screenshot+PNG encode took 291 ms after the 1100 ms settle pause
+  screen 1080x2209 px | density 2.63 | logical 411x842 dp | fontScale 1.00
+  views: total=75 visible=60 text=17 clickable=13
+  scroll: ScrollView at top=302dp, offset y=0px, range 0..0px (content 535dp, viewport 675dp)
+  touch targets below 48dp (4):
+    - (no label ImageButton) 30x30dp at y=67dp
+    - (no label ImageButton) 30x30dp at y=67dp
+    - (no label ImageButton) 30x30dp at y=67dp
+    - (no label ImageButton) 30x30dp at y=67dp
+  tap rows (same vertical centre, +/-4px) (4):
+    - y=82dp: (no label ImageButton) 30x30dp | (no label ImageButton) 30x30dp gap 4dp | (no label ImageButton) 30x30dp gap 4dp | (no label ImageButton) 30x30dp gap 4dp | height delta 0px | span x=254..384dp
+    - y=330dp: Income 182x119dp | Expenses 182x119dp gap 16dp | height delta 0px | span x=16..395dp
+    - y=463dp: Debt 182x119dp | UPI 182x119dp gap 16dp | height delta 0px | span x=16..395dp
+    - y=837dp: Home 88x50dp | Budgets 88x50dp gap 0dp | Insights 88x50dp gap 0dp | Profile 88x50dp gap 0dp | height delta 0px | span x=30..382dp
+  visible texts (17, top to bottom):
+    y=  69dp x=  16.. 234dp  17.9sp #1D232E MY FINANCE
+    y= 157dp x=  38.. 374dp  11.0sp #535D72 TOTAL BALANCE
+    y= 173dp x=  38.. 374dp  34.0sp #1D232E ₹0.00
+    y= 336dp x=  32.. 182dp  13.0sp #1D232E Income
+    y= 336dp x= 230.. 379dp  13.0sp #1D232E Expenses
+    y= 351dp x=  32.. 182dp  16.0sp #176B53 ₹0.00
+    y= 351dp x= 230.. 379dp  16.0sp #B2373D ₹0.00
+    y= 469dp x=  32.. 182dp  13.0sp #1D232E Debt
+    y= 469dp x= 230.. 379dp  13.0sp #1D232E UPI
+    y= 484dp x=  32.. 182dp  16.0sp #4C6BF5 ₹0.00
+    y= 484dp x= 230.. 379dp  16.0sp #3C8DBF ₹0.00
+    y= 555dp x=  36.. 376dp  13.0sp #535D72 Recent transactions
+    y= 584dp x=  36.. 376dp  13.0sp #535D72 Nothing yet. Add your first income or expense...
+    y= 839dp x=  58..  89dp  11.0sp #3C8DBF Home
+    y= 839dp x= 140.. 183dp  11.0sp #535D72 Budgets
+    y= 839dp x= 229.. 270dp  11.0sp #535D72 Insights
+    y= 839dp x= 321.. 355dp  11.0sp #535D72 Profile
+  tap targets (12, top to bottom):
+    y=  67dp x= 254.. 283dp  30x30 dp ImageButton  (no label ImageButton)
+    y=  67dp x= 287.. 317dp  30x30 dp ImageButton  (no label ImageButton)
+    y=  67dp x= 321.. 350dp  30x30 dp ImageButton  (no label ImageButton)
+    y=  67dp x= 354.. 384dp  30x30 dp ImageButton  (no label ImageButton)
+    y= 271dp x=  16.. 198dp 182x119dp              Income
+    y= 271dp x= 214.. 395dp 182x119dp              Expenses
+    y= 404dp x=  16.. 198dp 182x119dp              Debt
+    y= 404dp x= 214.. 395dp 182x119dp              UPI
+    y= 812dp x=  30.. 118dp  88x50 dp LinearLayout Home
+    y= 812dp x= 118.. 206dp  88x50 dp LinearLayout Budgets
+    y= 812dp x= 206.. 294dp  88x50 dp LinearLayout Insights
+    y= 812dp x= 294.. 382dp  88x50 dp LinearLayout Profile
+
+[S03 home: swipe down to the top] PASS
+    - swipe down on Home #1: from (540,928) to (540,1723) px in 300 ms
+    -   scrollY: before=0, during drag=[0 0 0 0 0 0 0 0 0 0 0 0] (px), at release=0, after release=[none], final=0; animated by 0 px (0 dp) (stopped at release — no fling/scroll animation)
+    -   moved +0 px (+0 dp); scrollable range 0..0 px (0 dp); settled 0 ms after release [page fits on screen — nothing to scroll]
+    - at top after swiping down: scrollY=0 (0 = top of page)
+    - shot 03-home-top.png: 1080x2400 px, 292717 bytes; screenshot+PNG encode took 1509 ms after the 1100 ms settle pause (frame was identical to the previous screenshot 3 time(s); retried)
+  screen 1080x2209 px | density 2.63 | logical 411x842 dp | fontScale 1.00
+  views: total=75 visible=60 text=17 clickable=13
+  scroll: ScrollView at top=302dp, offset y=0px, range 0..0px (content 535dp, viewport 675dp)
+  touch targets below 48dp (4):
+    - (no label ImageButton) 30x30dp at y=67dp
+    - (no label ImageButton) 30x30dp at y=67dp
+    - (no label ImageButton) 30x30dp at y=67dp
+    - (no label ImageButton) 30x30dp at y=67dp
+  tap rows (same vertical centre, +/-4px) (4):
+    - y=82dp: (no label ImageButton) 30x30dp | (no label ImageButton) 30x30dp gap 4dp | (no label ImageButton) 30x30dp gap 4dp | (no label ImageButton) 30x30dp gap 4dp | height delta 0px | span x=254..384dp
+    - y=330dp: Income 182x119dp | Expenses 182x119dp gap 16dp | height delta 0px | span x=16..395dp
+    - y=463dp: Debt 182x119dp | UPI 182x119dp gap 16dp | height delta 0px | span x=16..395dp
+    - y=837dp: Home 88x50dp | Budgets 88x50dp gap 0dp | Insights 88x50dp gap 0dp | Profile 88x50dp gap 0dp | height delta 0px | span x=30..382dp
+  visible texts (17, top to bottom):
+    y=  69dp x=  16.. 234dp  17.9sp #1D232E MY FINANCE
+    y= 157dp x=  38.. 374dp  11.0sp #535D72 TOTAL BALANCE
+    y= 173dp x=  38.. 374dp  34.0sp #1D232E ₹0.00
+    y= 336dp x=  32.. 182dp  13.0sp #1D232E Income
+    y= 336dp x= 230.. 379dp  13.0sp #1D232E Expenses
+    y= 351dp x=  32.. 182dp  16.0sp #176B53 ₹0.00
+    y= 351dp x= 230.. 379dp  16.0sp #B2373D ₹0.00
+    y= 469dp x=  32.. 182dp  13.0sp #1D232E Debt
+    y= 469dp x= 230.. 379dp  13.0sp #1D232E UPI
+    y= 484dp x=  32.. 182dp  16.0sp #4C6BF5 ₹0.00
+    y= 484dp x= 230.. 379dp  16.0sp #3C8DBF ₹0.00
+    y= 555dp x=  36.. 376dp  13.0sp #535D72 Recent transactions
+    y= 584dp x=  36.. 376dp  13.0sp #535D72 Nothing yet. Add your first income or expense...
+    y= 839dp x=  58..  89dp  11.0sp #3C8DBF Home
+    y= 839dp x= 140.. 183dp  11.0sp #535D72 Budgets
+    y= 839dp x= 229.. 270dp  11.0sp #535D72 Insights
+    y= 839dp x= 321.. 355dp  11.0sp #535D72 Profile
+  tap targets (12, top to bottom):
+    y=  67dp x= 254.. 283dp  30x30 dp ImageButton  (no label ImageButton)
+    y=  67dp x= 287.. 317dp  30x30 dp ImageButton  (no label ImageButton)
+    y=  67dp x= 321.. 350dp  30x30 dp ImageButton  (no label ImageButton)
+    y=  67dp x= 354.. 384dp  30x30 dp ImageButton  (no label ImageButton)
+    y= 271dp x=  16.. 198dp 182x119dp              Income
+    y= 271dp x= 214.. 395dp 182x119dp              Expenses
+    y= 404dp x=  16.. 198dp 182x119dp              Debt
+    y= 404dp x= 214.. 395dp 182x119dp              UPI
+    y= 812dp x=  30.. 118dp  88x50 dp LinearLayout Home
+    y= 812dp x= 118.. 206dp  88x50 dp LinearLayout Budgets
+    y= 812dp x= 206.. 294dp  88x50 dp LinearLayout Insights
+    y= 812dp x= 294.. 382dp  88x50 dp LinearLayout Profile
+
+[S04 home: tap Expenses tile -> Add expense dialog] PASS
+    - Expenses tile -> 'Add expense' dialog: injected tap at (799,867) px -> dialog window "Add expense" visible in 2110 ms
+    -   dialog window while opening (w x h @ ms after tap): [972x1800@2116ms, 972x1800@2129ms, 972x1800@2139ms, 972x1800@2143ms]; size stable after 2143 ms (4 samples)
+    - dialog open: title visible in 2110 ms, window size stabilised in 2110 ms
+    - shot 04-add-expense-dialog.png: 1080x2400 px, 276654 bytes; screenshot+PNG encode took 247 ms after the 1100 ms settle pause
+  dialog window: x=54..1026 y=332..2132 (972x1800 px = 370x686 dp) on a 1080x2209 px screen
+  dialog centring: left margin=21dp right margin=21dp delta=0px
+  nodes: total=45 app=45 text=22 clickable=16 editable=2
+  touch targets below 48dp (13):
+    - (no label Spinner) 327x45dp at y=186dp
+    - Cash 105x40dp at y=266dp
+    - UPI 106x40dp at y=266dp
+    - Card 106x40dp at y=266dp
+    - Cheque 105x40dp at y=311dp
+    - Bank transfer 106x40dp at y=311dp
+    - Other 106x40dp at y=311dp
+    - INR 105x40dp at y=420dp
+    - GBP 106x40dp at y=420dp
+    - USD 106x40dp at y=420dp
+    ... +3 more
+  tap rows (same vertical centre, +/-4px) (5):
+    - y=285dp: Cash 105x40dp | UPI 106x40dp gap 5dp | Card 106x40dp gap 5dp | height delta 0px
+    - y=331dp: Cheque 105x40dp | Bank transfer 106x40dp gap 5dp | Other 106x40dp gap 5dp | height delta 0px
+    - y=440dp: INR 105x40dp | GBP 106x40dp gap 5dp | USD 106x40dp gap 5dp | height delta 0px
+    - y=571dp: 19 Dec 2026 277x48dp | (no label ImageButton) 44x44dp gap 6dp | height delta 11px
+    - y=643dp: Cancel 86x46dp | Save 80x46dp gap 10dp | height delta 0px
+  editable fields (2):
+    y=  88dp x=  22.. 349dp 327x63 dp 0.00
+    y= 464dp x=  22.. 349dp 327x49 dp Notes (optional)
+  texts in dialog (22, top to bottom):
+    y=  16dp x=  18.. 352dp TextView       Add expense
+    y=  58dp x=  22.. 349dp TextView       Amount
+    y=  88dp x=  22.. 349dp EditText       0.00
+    y= 155dp x=  22.. 349dp TextView       Category
+    y= 200dp x=  38.. 307dp TextView       None
+    y= 231dp x=  22.. 349dp TextView       Payment method
+    y= 266dp x=  22.. 127dp TextView       Cash
+    y= 266dp x= 132.. 238dp TextView       UPI
+    y= 266dp x= 243.. 349dp TextView       Card
+    y= 311dp x=  22.. 127dp TextView       Cheque
+    y= 311dp x= 132.. 238dp TextView       Bank transfer
+    y= 311dp x= 243.. 349dp TextView       Other
+    y= 355dp x=  22.. 349dp TextView       Details
+    y= 386dp x=  22.. 349dp TextView       Currency
+    y= 420dp x=  22.. 127dp TextView       INR
+    y= 420dp x= 132.. 238dp TextView       GBP
+    y= 420dp x= 243.. 349dp TextView       USD
+    y= 464dp x=  22.. 349dp EditText       Notes (optional)
+    y= 517dp x=  22.. 349dp TextView       Date
+    y= 547dp x=  22.. 299dp Button         19 Dec 2026
+    y= 620dp x= 176.. 262dp Button         Cancel
+    y= 620dp x= 272.. 352dp Button         Save
+  tap targets (16, top to bottom):
+    y=  88dp x=  22.. 349dp 327x63 dp EditText       0.00
+    y= 186dp x=  22.. 349dp 327x45 dp Spinner        (no label Spinner)
+    y= 266dp x=  22.. 127dp 105x40 dp TextView       Cash
+    y= 266dp x= 132.. 238dp 106x40 dp TextView       UPI
+    y= 266dp x= 243.. 349dp 106x40 dp TextView       Card
+    y= 311dp x=  22.. 127dp 105x40 dp TextView       Cheque
+    y= 311dp x= 132.. 238dp 106x40 dp TextView       Bank transfer
+    y= 311dp x= 243.. 349dp 106x40 dp TextView       Other
+    y= 420dp x=  22.. 127dp 105x40 dp TextView       INR
+    y= 420dp x= 132.. 238dp 106x40 dp TextView       GBP
+    y= 420dp x= 243.. 349dp 106x40 dp TextView       USD
+    y= 464dp x=  22.. 349dp 327x49 dp EditText       Notes (optional)
+    y= 547dp x=  22.. 299dp 277x48 dp Button         19 Dec 2026
+    y= 549dp x= 305.. 349dp  44x44 dp ImageButton    (no label ImageButton)
+    y= 620dp x= 176.. 262dp  86x46 dp Button         Cancel
+    y= 620dp x= 272.. 352dp  80x46 dp Button         Save
+
+[S05 expense dialog: amount, payment-method pills, notes] PASS
+    - typed amount 250.50 (Espresso replaceText) in 32 ms
+    - payment method UPI: injected tap on "UPI" at (539,1081) px -> panel visible in 588 ms
+    - shot 05-expense-method-upi.png: 1080x2400 px, 274081 bytes; screenshot+PNG encode took 225 ms after the 1100 ms settle pause
+  dialog window: x=54..1026 y=203..2262 (972x2059 px = 370x784 dp) on a 1080x2209 px screen
+  dialog centring: left margin=21dp right margin=21dp delta=0px
+  nodes: total=49 app=49 text=25 clickable=19 editable=3
+  touch targets below 48dp (15):
+    - (no label Spinner) 327x45dp at y=186dp
+    - Cash 105x40dp at y=266dp
+    - UPI 106x40dp at y=266dp
+    - Card 106x40dp at y=266dp
+    - Cheque 105x40dp at y=311dp
+    - Bank transfer 106x40dp at y=311dp
+    - Other 106x40dp at y=311dp
+    - Google Pay 105x40dp at y=420dp
+    - PhonePe 106x40dp at y=420dp
+    - Paytm 106x40dp at y=420dp
+    ... +5 more
+  tap rows (same vertical centre, +/-4px) (6):
+    - y=285dp: Cash 105x40dp | UPI 106x40dp gap 5dp | Card 106x40dp gap 5dp | height delta 0px
+    - y=331dp: Cheque 105x40dp | Bank transfer 106x40dp gap 5dp | Other 106x40dp gap 5dp | height delta 0px
+    - y=440dp: Google Pay 105x40dp | PhonePe 106x40dp gap 5dp | Paytm 106x40dp gap 5dp | height delta 0px
+    - y=485dp: BHIM 105x40dp | Other 106x40dp gap 5dp | height delta 0px
+    - y=669dp: 19 Dec 2026 277x48dp | (no label ImageButton) 44x44dp gap 6dp | height delta 11px
+    - y=742dp: Cancel 86x46dp | Save 80x46dp gap 10dp | height delta 0px
+  editable fields (3):
+    y=  88dp x=  22.. 349dp 327x63 dp 250.50
+    y= 509dp x=  22.. 349dp 327x49 dp Reference number (optio...
+    y= 562dp x=  22.. 349dp 327x49 dp Notes (optional)
+  texts in dialog (25, top to bottom):
+    y=  16dp x=  18.. 352dp TextView       Add expense
+    y=  58dp x=  22.. 349dp TextView       Amount
+    y=  88dp x=  22.. 349dp EditText       250.50
+    y= 155dp x=  22.. 349dp TextView       Category
+    y= 200dp x=  38.. 307dp TextView       None
+    y= 231dp x=  22.. 349dp TextView       Payment method
+    y= 266dp x=  22.. 127dp TextView       Cash
+    y= 266dp x= 132.. 238dp TextView       UPI
+    y= 266dp x= 243.. 349dp TextView       Card
+    y= 311dp x=  22.. 127dp TextView       Cheque
+    y= 311dp x= 132.. 238dp TextView       Bank transfer
+    y= 311dp x= 243.. 349dp TextView       Other
+    y= 355dp x=  22.. 349dp TextView       Details
+    y= 386dp x=  22.. 349dp TextView       UPI app
+    y= 420dp x=  22.. 127dp TextView       Google Pay
+    y= 420dp x= 132.. 238dp TextView       PhonePe
+    y= 420dp x= 243.. 349dp TextView       Paytm
+    y= 466dp x=  22.. 127dp TextView       BHIM
+    y= 466dp x= 132.. 238dp TextView       Other
+    y= 509dp x=  22.. 349dp EditText       Reference number (optional)
+    y= 562dp x=  22.. 349dp EditText       Notes (optional)
+    y= 615dp x=  22.. 349dp TextView       Date
+    y= 646dp x=  22.. 299dp Button         19 Dec 2026
+    y= 719dp x= 176.. 262dp Button         Cancel
+    y= 719dp x= 272.. 352dp Button         Save
+  tap targets (19, top to bottom):
+    y=  88dp x=  22.. 349dp 327x63 dp EditText       250.50
+    y= 186dp x=  22.. 349dp 327x45 dp Spinner        (no label Spinner)
+    y= 266dp x=  22.. 127dp 105x40 dp TextView       Cash
+    y= 266dp x= 132.. 238dp 106x40 dp TextView       UPI
+    y= 266dp x= 243.. 349dp 106x40 dp TextView       Card
+    y= 311dp x=  22.. 127dp 105x40 dp TextView       Cheque
+    y= 311dp x= 132.. 238dp 106x40 dp TextView       Bank transfer
+    y= 311dp x= 243.. 349dp 106x40 dp TextView       Other
+    y= 420dp x=  22.. 127dp 105x40 dp TextView       Google Pay
+    y= 420dp x= 132.. 238dp 106x40 dp TextView       PhonePe
+    y= 420dp x= 243.. 349dp 106x40 dp TextView       Paytm
+    y= 466dp x=  22.. 127dp 105x40 dp TextView       BHIM
+    y= 466dp x= 132.. 238dp 106x40 dp TextView       Other
+    y= 509dp x=  22.. 349dp 327x49 dp EditText       Reference number (optio...
+    y= 562dp x=  22.. 349dp 327x49 dp EditText       Notes (optional)
+    y= 646dp x=  22.. 299dp 277x48 dp Button         19 Dec 2026
+    y= 648dp x= 305.. 349dp  44x44 dp ImageButton    (no label ImageButton)
+    y= 719dp x= 176.. 262dp  86x46 dp Button         Cancel
+    y= 719dp x= 272.. 352dp  80x46 dp Button         Save
+    - payment method Card: injected tap on "Card" at (830,952) px -> panel visible in 392 ms
+    - shot 06-expense-method-card.png: 1080x2400 px, 286785 bytes; screenshot+PNG encode took 342 ms after the 1100 ms settle pause
+  dialog window: x=54..1026 y=332..2132 (972x1800 px = 370x686 dp) on a 1080x2209 px screen
+  dialog centring: left margin=21dp right margin=21dp delta=0px
+  nodes: total=45 app=45 text=22 clickable=16 editable=2
+  touch targets below 48dp (13):
+    - (no label Spinner) 327x45dp at y=186dp
+    - Cash 105x40dp at y=266dp
+    - UPI 106x40dp at y=266dp
+    - Card 106x40dp at y=266dp
+    - Cheque 105x40dp at y=311dp
+    - Bank transfer 106x40dp at y=311dp
+    - Other 106x40dp at y=311dp
+    - Credit 105x40dp at y=420dp
+    - Debit 106x40dp at y=420dp
+    - Other 106x40dp at y=420dp
+    ... +3 more
+  tap rows (same vertical centre, +/-4px) (5):
+    - y=285dp: Cash 105x40dp | UPI 106x40dp gap 5dp | Card 106x40dp gap 5dp | height delta 0px
+    - y=331dp: Cheque 105x40dp | Bank transfer 106x40dp gap 5dp | Other 106x40dp gap 5dp | height delta 0px
+    - y=440dp: Credit 105x40dp | Debit 106x40dp gap 5dp | Other 106x40dp gap 5dp | height delta 0px
+    - y=571dp: 19 Dec 2026 277x48dp | (no label ImageButton) 44x44dp gap 6dp | height delta 11px
+    - y=643dp: Cancel 86x46dp | Save 80x46dp gap 10dp | height delta 0px
+  editable fields (2):
+    y=  88dp x=  22.. 349dp 327x63 dp 250.50
+    y= 464dp x=  22.. 349dp 327x49 dp Notes (optional)
+  texts in dialog (22, top to bottom):
+    y=  16dp x=  18.. 352dp TextView       Add expense
+    y=  58dp x=  22.. 349dp TextView       Amount
+    y=  88dp x=  22.. 349dp EditText       250.50
+    y= 155dp x=  22.. 349dp TextView       Category
+    y= 200dp x=  38.. 307dp TextView       None
+    y= 231dp x=  22.. 349dp TextView       Payment method
+    y= 266dp x=  22.. 127dp TextView       Cash
+    y= 266dp x= 132.. 238dp TextView       UPI
+    y= 266dp x= 243.. 349dp TextView       Card
+    y= 311dp x=  22.. 127dp TextView       Cheque
+    y= 311dp x= 132.. 238dp TextView       Bank transfer
+    y= 311dp x= 243.. 349dp TextView       Other
+    y= 355dp x=  22.. 349dp TextView       Details
+    y= 386dp x=  22.. 349dp TextView       Card type
+    y= 420dp x=  22.. 127dp TextView       Credit
+    y= 420dp x= 132.. 238dp TextView       Debit
+    y= 420dp x= 243.. 349dp TextView       Other
+    y= 464dp x=  22.. 349dp EditText       Notes (optional)
+    y= 517dp x=  22.. 349dp TextView       Date
+    y= 547dp x=  22.. 299dp Button         19 Dec 2026
+    y= 620dp x= 176.. 262dp Button         Cancel
+    y= 620dp x= 272.. 352dp Button         Save
+  tap targets (16, top to bottom):
+    y=  88dp x=  22.. 349dp 327x63 dp EditText       250.50
+    y= 186dp x=  22.. 349dp 327x45 dp Spinner        (no label Spinner)
+    y= 266dp x=  22.. 127dp 105x40 dp TextView       Cash
+    y= 266dp x= 132.. 238dp 106x40 dp TextView       UPI
+    y= 266dp x= 243.. 349dp 106x40 dp TextView       Card
+    y= 311dp x=  22.. 127dp 105x40 dp TextView       Cheque
+    y= 311dp x= 132.. 238dp 106x40 dp TextView       Bank transfer
+    y= 311dp x= 243.. 349dp 106x40 dp TextView       Other
+    y= 420dp x=  22.. 127dp 105x40 dp TextView       Credit
+    y= 420dp x= 132.. 238dp 106x40 dp TextView       Debit
+    y= 420dp x= 243.. 349dp 106x40 dp TextView       Other
+    y= 464dp x=  22.. 349dp 327x49 dp EditText       Notes (optional)
+    y= 547dp x=  22.. 299dp 277x48 dp Button         19 Dec 2026
+    y= 549dp x= 305.. 349dp  44x44 dp ImageButton    (no label ImageButton)
+    y= 620dp x= 176.. 262dp  86x46 dp Button         Cancel
+    y= 620dp x= 272.. 352dp  80x46 dp Button         Save
+    - payment method Bank transfer: injected tap on "Bank transfer" at (539,1201) px -> panel visible in 299 ms
+    - shot 07-expense-method-bank.png: 1080x2400 px, 287647 bytes; screenshot+PNG encode took 239 ms after the 1100 ms settle pause
+  dialog window: x=54..1026 y=272..2192 (972x1920 px = 370x731 dp) on a 1080x2209 px screen
+  dialog centring: left margin=21dp right margin=21dp delta=0px
+  nodes: total=48 app=48 text=24 clickable=18 editable=2
+  touch targets below 48dp (15):
+    - (no label Spinner) 327x45dp at y=186dp
+    - Cash 105x40dp at y=266dp
+    - UPI 106x40dp at y=266dp
+    - Card 106x40dp at y=266dp
+    - Cheque 105x40dp at y=311dp
+    - Bank transfer 106x40dp at y=311dp
+    - Other 106x40dp at y=311dp
+    - SBI 105x40dp at y=420dp
+    - Indian Bank 106x40dp at y=420dp
+    - Federal Bank 106x40dp at y=420dp
+    ... +5 more
+  tap rows (same vertical centre, +/-4px) (6):
+    - y=285dp: Cash 105x40dp | UPI 106x40dp gap 5dp | Card 106x40dp gap 5dp | height delta 0px
+    - y=331dp: Cheque 105x40dp | Bank transfer 106x40dp gap 5dp | Other 106x40dp gap 5dp | height delta 0px
+    - y=440dp: SBI 105x40dp | Indian Bank 106x40dp gap 5dp | Federal Bank 106x40dp gap 5dp | height delta 0px
+    - y=485dp: IOB 105x40dp | Other 106x40dp gap 5dp | height delta 0px
+    - y=616dp: 19 Dec 2026 277x48dp | (no label ImageButton) 44x44dp gap 6dp | height delta 11px
+    - y=689dp: Cancel 86x46dp | Save 80x46dp gap 10dp | height delta 0px
+  editable fields (2):
+    y=  88dp x=  22.. 349dp 327x63 dp 250.50
+    y= 509dp x=  22.. 349dp 327x49 dp Notes (optional)
+  texts in dialog (24, top to bottom):
+    y=  16dp x=  18.. 352dp TextView       Add expense
+    y=  58dp x=  22.. 349dp TextView       Amount
+    y=  88dp x=  22.. 349dp EditText       250.50
+    y= 155dp x=  22.. 349dp TextView       Category
+    y= 200dp x=  38.. 307dp TextView       None
+    y= 231dp x=  22.. 349dp TextView       Payment method
+    y= 266dp x=  22.. 127dp TextView       Cash
+    y= 266dp x= 132.. 238dp TextView       UPI
+    y= 266dp x= 243.. 349dp TextView       Card
+    y= 311dp x=  22.. 127dp TextView       Cheque
+    y= 311dp x= 132.. 238dp TextView       Bank transfer
+    y= 311dp x= 243.. 349dp TextView       Other
+    y= 355dp x=  22.. 349dp TextView       Details
+    y= 386dp x=  22.. 349dp TextView       Bank
+    y= 420dp x=  22.. 127dp TextView       SBI
+    y= 420dp x= 132.. 238dp TextView       Indian Bank
+    y= 420dp x= 243.. 349dp TextView       Federal Bank
+    y= 466dp x=  22.. 127dp TextView       IOB
+    y= 466dp x= 132.. 238dp TextView       Other
+    y= 509dp x=  22.. 349dp EditText       Notes (optional)
+    y= 562dp x=  22.. 349dp TextView       Date
+    y= 593dp x=  22.. 299dp Button         19 Dec 2026
+    y= 666dp x= 176.. 262dp Button         Cancel
+    y= 666dp x= 272.. 352dp Button         Save
+  tap targets (18, top to bottom):
+    y=  88dp x=  22.. 349dp 327x63 dp EditText       250.50
+    y= 186dp x=  22.. 349dp 327x45 dp Spinner        (no label Spinner)
+    y= 266dp x=  22.. 127dp 105x40 dp TextView       Cash
+    y= 266dp x= 132.. 238dp 106x40 dp TextView       UPI
+    y= 266dp x= 243.. 349dp 106x40 dp TextView       Card
+    y= 311dp x=  22.. 127dp 105x40 dp TextView       Cheque
+    y= 311dp x= 132.. 238dp 106x40 dp TextView       Bank transfer
+    y= 311dp x= 243.. 349dp 106x40 dp TextView       Other
+    y= 420dp x=  22.. 127dp 105x40 dp TextView       SBI
+    y= 420dp x= 132.. 238dp 106x40 dp TextView       Indian Bank
+    y= 420dp x= 243.. 349dp 106x40 dp TextView       Federal Bank
+    y= 466dp x=  22.. 127dp 105x40 dp TextView       IOB
+    y= 466dp x= 132.. 238dp 106x40 dp TextView       Other
+    y= 509dp x=  22.. 349dp 327x49 dp EditText       Notes (optional)
+    y= 593dp x=  22.. 299dp 277x48 dp Button         19 Dec 2026
+    y= 595dp x= 305.. 349dp  44x44 dp ImageButton    (no label ImageButton)
+    y= 666dp x= 176.. 262dp  86x46 dp Button         Cancel
+    y= 666dp x= 272.. 352dp  80x46 dp Button         Save
+    - payment method Cheque: injected tap on "Cheque" at (249,1141) px -> panel visible in 0 ms
+    - shot 08-expense-method-cheque.png: 1080x2400 px, 290555 bytes; screenshot+PNG encode took 258 ms after the 1100 ms settle pause
+  dialog window: x=54..1026 y=296..2169 (972x1873 px = 370x714 dp) on a 1080x2209 px screen
+  dialog centring: left margin=21dp right margin=21dp delta=0px
+  nodes: total=41 app=41 text=20 clickable=15 editable=4
+  touch targets below 48dp (10):
+    - (no label Spinner) 327x45dp at y=186dp
+    - Cash 105x40dp at y=266dp
+    - UPI 106x40dp at y=266dp
+    - Card 106x40dp at y=266dp
+    - Cheque 105x40dp at y=311dp
+    - Bank transfer 106x40dp at y=311dp
+    - Other 106x40dp at y=311dp
+    - (no label ImageButton) 44x44dp at y=577dp
+    - Cancel 86x46dp at y=648dp
+    - Save 80x46dp at y=648dp
+  tap rows (same vertical centre, +/-4px) (4):
+    - y=285dp: Cash 105x40dp | UPI 106x40dp gap 5dp | Card 106x40dp gap 5dp | height delta 0px
+    - y=331dp: Cheque 105x40dp | Bank transfer 106x40dp gap 5dp | Other 106x40dp gap 5dp | height delta 0px
+    - y=598dp: 19 Dec 2026 277x48dp | (no label ImageButton) 44x44dp gap 6dp | height delta 11px
+    - y=671dp: Cancel 86x46dp | Save 80x46dp gap 10dp | height delta 0px
+  editable fields (4):
+    y=  88dp x=  22.. 349dp 327x63 dp 250.50
+    y= 386dp x=  22.. 349dp 327x49 dp Cheque number (optional)
+    y= 438dp x=  22.. 349dp 327x49 dp Other cheque details (o...
+    y= 491dp x=  22.. 349dp 327x49 dp Notes (optional)
+  texts in dialog (20, top to bottom):
+    y=  16dp x=  18.. 352dp TextView       Add expense
+    y=  58dp x=  22.. 349dp TextView       Amount
+    y=  88dp x=  22.. 349dp EditText       250.50
+    y= 155dp x=  22.. 349dp TextView       Category
+    y= 200dp x=  38.. 307dp TextView       None
+    y= 231dp x=  22.. 349dp TextView       Payment method
+    y= 266dp x=  22.. 127dp TextView       Cash
+    y= 266dp x= 132.. 238dp TextView       UPI
+    y= 266dp x= 243.. 349dp TextView       Card
+    y= 311dp x=  22.. 127dp TextView       Cheque
+    y= 311dp x= 132.. 238dp TextView       Bank transfer
+    y= 311dp x= 243.. 349dp TextView       Other
+    y= 355dp x=  22.. 349dp TextView       Details
+    y= 386dp x=  22.. 349dp EditText       Cheque number (optional)
+    y= 438dp x=  22.. 349dp EditText       Other cheque details (optional)
+    y= 491dp x=  22.. 349dp EditText       Notes (optional)
+    y= 544dp x=  22.. 349dp TextView       Date
+    y= 575dp x=  22.. 299dp Button         19 Dec 2026
+    y= 648dp x= 176.. 262dp Button         Cancel
+    y= 648dp x= 272.. 352dp Button         Save
+  tap targets (15, top to bottom):
+    y=  88dp x=  22.. 349dp 327x63 dp EditText       250.50
+    y= 186dp x=  22.. 349dp 327x45 dp Spinner        (no label Spinner)
+    y= 266dp x=  22.. 127dp 105x40 dp TextView       Cash
+    y= 266dp x= 132.. 238dp 106x40 dp TextView       UPI
+    y= 266dp x= 243.. 349dp 106x40 dp TextView       Card
+    y= 311dp x=  22.. 127dp 105x40 dp TextView       Cheque
+    y= 311dp x= 132.. 238dp 106x40 dp TextView       Bank transfer
+    y= 311dp x= 243.. 349dp 106x40 dp TextView       Other
+    y= 386dp x=  22.. 349dp 327x49 dp EditText       Cheque number (optional)
+    y= 438dp x=  22.. 349dp 327x49 dp EditText       Other cheque details (o...
+    y= 491dp x=  22.. 349dp 327x49 dp EditText       Notes (optional)
+    y= 575dp x=  22.. 299dp 277x48 dp Button         19 Dec 2026
+    y= 577dp x= 305.. 349dp  44x44 dp ImageButton    (no label ImageButton)
+    y= 648dp x= 176.. 262dp  86x46 dp Button         Cancel
+    y= 648dp x= 272.. 352dp  80x46 dp Button         Save
+    - payment method Cash: injected tap on "Cash" at (249,1045) px -> panel visible in 58 ms
+    - typed note 'ScreenshotTest lunch' in 26 ms
+    - shot 09-expense-filled.png: 1080x2400 px, 288207 bytes; screenshot+PNG encode took 273 ms after the 1100 ms settle pause
+  dialog window: x=54..1026 y=332..2132 (972x1800 px = 370x686 dp) on a 1080x2209 px screen
+  dialog centring: left margin=21dp right margin=21dp delta=0px
+  nodes: total=45 app=45 text=22 clickable=16 editable=2
+  touch targets below 48dp (13):
+    - (no label Spinner) 327x45dp at y=186dp
+    - Cash 105x40dp at y=266dp
+    - UPI 106x40dp at y=266dp
+    - Card 106x40dp at y=266dp
+    - Cheque 105x40dp at y=311dp
+    - Bank transfer 106x40dp at y=311dp
+    - Other 106x40dp at y=311dp
+    - INR 105x40dp at y=420dp
+    - GBP 106x40dp at y=420dp
+    - USD 106x40dp at y=420dp
+    ... +3 more
+  tap rows (same vertical centre, +/-4px) (5):
+    - y=285dp: Cash 105x40dp | UPI 106x40dp gap 5dp | Card 106x40dp gap 5dp | height delta 0px
+    - y=331dp: Cheque 105x40dp | Bank transfer 106x40dp gap 5dp | Other 106x40dp gap 5dp | height delta 0px
+    - y=440dp: INR 105x40dp | GBP 106x40dp gap 5dp | USD 106x40dp gap 5dp | height delta 0px
+    - y=571dp: 19 Dec 2026 277x48dp | (no label ImageButton) 44x44dp gap 6dp | height delta 11px
+    - y=643dp: Cancel 86x46dp | Save 80x46dp gap 10dp | height delta 0px
+  editable fields (2):
+    y=  88dp x=  22.. 349dp 327x63 dp 250.50
+    y= 464dp x=  22.. 349dp 327x49 dp ScreenshotTest lunch
+  texts in dialog (22, top to bottom):
+    y=  16dp x=  18.. 352dp TextView       Add expense
+    y=  58dp x=  22.. 349dp TextView       Amount
+    y=  88dp x=  22.. 349dp EditText       250.50
+    y= 155dp x=  22.. 349dp TextView       Category
+    y= 200dp x=  38.. 307dp TextView       None
+    y= 231dp x=  22.. 349dp TextView       Payment method
+    y= 266dp x=  22.. 127dp TextView       Cash
+    y= 266dp x= 132.. 238dp TextView       UPI
+    y= 266dp x= 243.. 349dp TextView       Card
+    y= 311dp x=  22.. 127dp TextView       Cheque
+    y= 311dp x= 132.. 238dp TextView       Bank transfer
+    y= 311dp x= 243.. 349dp TextView       Other
+    y= 355dp x=  22.. 349dp TextView       Details
+    y= 386dp x=  22.. 349dp TextView       Currency
+    y= 420dp x=  22.. 127dp TextView       INR
+    y= 420dp x= 132.. 238dp TextView       GBP
+    y= 420dp x= 243.. 349dp TextView       USD
+    y= 464dp x=  22.. 349dp EditText       ScreenshotTest lunch
+    y= 517dp x=  22.. 349dp TextView       Date
+    y= 547dp x=  22.. 299dp Button         19 Dec 2026
+    y= 620dp x= 176.. 262dp Button         Cancel
+    y= 620dp x= 272.. 352dp Button         Save
+  tap targets (16, top to bottom):
+    y=  88dp x=  22.. 349dp 327x63 dp EditText       250.50
+    y= 186dp x=  22.. 349dp 327x45 dp Spinner        (no label Spinner)
+    y= 266dp x=  22.. 127dp 105x40 dp TextView       Cash
+    y= 266dp x= 132.. 238dp 106x40 dp TextView       UPI
+    y= 266dp x= 243.. 349dp 106x40 dp TextView       Card
+    y= 311dp x=  22.. 127dp 105x40 dp TextView       Cheque
+    y= 311dp x= 132.. 238dp 106x40 dp TextView       Bank transfer
+    y= 311dp x= 243.. 349dp 106x40 dp TextView       Other
+    y= 420dp x=  22.. 127dp 105x40 dp TextView       INR
+    y= 420dp x= 132.. 238dp 106x40 dp TextView       GBP
+    y= 420dp x= 243.. 349dp 106x40 dp TextView       USD
+    y= 464dp x=  22.. 349dp 327x49 dp EditText       ScreenshotTest lunch
+    y= 547dp x=  22.. 299dp 277x48 dp Button         19 Dec 2026
+    y= 549dp x= 305.. 349dp  44x44 dp ImageButton    (no label ImageButton)
+    y= 620dp x= 176.. 262dp  86x46 dp Button         Cancel
+    y= 620dp x= 272.. 352dp  80x46 dp Button         Save
+
+[S06 expense dialog: Save, verify in Recent transactions] PASS
+    - Save expense: injected tap on dialog control "Save" at (872,2020) px -> ready in 62780 ms
+    - dialog closed 62780 ms after the tap
+    - Espresso scrollTo the new transaction: 7 ms
+    - expense row with note 'ScreenshotTest lunch' is visible on Home (saved)
+    - shot 10-home-after-expense.png: 1080x2400 px, 327934 bytes; screenshot+PNG encode took 157 ms after the 1100 ms settle pause
+  screen 1080x2209 px | density 2.63 | logical 411x842 dp | fontScale 1.00
+  views: total=82 visible=67 text=20 clickable=14
+  scroll: ScrollView at top=302dp, offset y=0px, range 0..0px (content 576dp, viewport 675dp)
+  text truncated with ellipsis (1):
+    - 19 Dec 2026, 04:56 AM · Screensho... at y=617dp
+  texts smaller than 10sp (1):
+    - Direct is 9.0sp at y=618dp
+  touch targets below 48dp (4):
+    - (no label ImageButton) 30x30dp at y=67dp
+    - (no label ImageButton) 30x30dp at y=67dp
+    - (no label ImageButton) 30x30dp at y=67dp
+    - (no label ImageButton) 30x30dp at y=67dp
+  tap rows (same vertical centre, +/-4px) (4):
+    - y=82dp: (no label ImageButton) 30x30dp | (no label ImageButton) 30x30dp gap 4dp | (no label ImageButton) 30x30dp gap 4dp | (no label ImageButton) 30x30dp gap 4dp | height delta 0px | span x=254..384dp
+    - y=330dp: Income 182x119dp | Expenses 182x119dp gap 16dp | height delta 0px | span x=16..395dp
+    - y=463dp: Debt 182x119dp | UPI 182x119dp gap 16dp | height delta 0px | span x=16..395dp
+    - y=837dp: Home 88x50dp | Budgets 88x50dp gap 0dp | Insights 88x50dp gap 0dp | Profile 88x50dp gap 0dp | height delta 0px | span x=30..382dp
+  visible texts (20, top to bottom):
+    y=  69dp x=  16.. 234dp  17.9sp #1D232E MY FINANCE
+    y= 157dp x=  38.. 374dp  11.0sp #535D72 TOTAL BALANCE
+    y= 173dp x=  38.. 374dp  34.0sp #1D232E -₹250.50
+    y= 336dp x=  32.. 182dp  13.0sp #1D232E Income
+    y= 336dp x= 230.. 379dp  13.0sp #1D232E Expenses
+    y= 351dp x=  32.. 182dp  16.0sp #176B53 ₹0.00
+    y= 351dp x= 230.. 379dp  16.0sp #B2373D ₹250.50
+    y= 469dp x=  32.. 182dp  13.0sp #1D232E Debt
+    y= 469dp x= 230.. 379dp  13.0sp #1D232E UPI
+    y= 484dp x=  32.. 182dp  16.0sp #4C6BF5 ₹0.00
+    y= 484dp x= 230.. 379dp  16.0sp #3C8DBF ₹0.00
+    y= 555dp x=  36.. 376dp  13.0sp #535D72 Recent transactions
+    y= 592dp x=  90.. 292dp  15.0sp #1D232E Uncategorised
+    y= 600dp x= 300.. 376dp  13.0sp #B2373D -₹250.50
+    y= 617dp x= 133.. 292dp  12.0sp #535D72 19 Dec 2026, 04:56 AM · ScreenshotTest lunch
+    y= 618dp x=  90.. 127dp   9.0sp #3C8DBF Direct
+    y= 839dp x=  58..  89dp  11.0sp #3C8DBF Home
+    y= 839dp x= 140.. 183dp  11.0sp #535D72 Budgets
+    y= 839dp x= 229.. 270dp  11.0sp #535D72 Insights
+    y= 839dp x= 321.. 355dp  11.0sp #535D72 Profile
+  tap targets (13, top to bottom):
+    y=  67dp x= 254.. 283dp  30x30 dp ImageButton  (no label ImageButton)
+    y=  67dp x= 287.. 317dp  30x30 dp ImageButton  (no label ImageButton)
+    y=  67dp x= 321.. 350dp  30x30 dp ImageButton  (no label ImageButton)
+    y=  67dp x= 354.. 384dp  30x30 dp ImageButton  (no label ImageButton)
+    y= 271dp x=  16.. 198dp 182x119dp              Income
+    y= 271dp x= 214.. 395dp 182x119dp              Expenses
+    y= 404dp x=  16.. 198dp 182x119dp              Debt
+    y= 404dp x= 214.. 395dp 182x119dp              UPI
+    y= 584dp x=  36.. 376dp 340x60 dp LinearLayout Uncategorised
+    y= 812dp x=  30.. 118dp  88x50 dp LinearLayout Home
+    y= 812dp x= 118.. 206dp  88x50 dp LinearLayout Budgets
+    y= 812dp x= 206.. 294dp  88x50 dp LinearLayout Insights
+    y= 812dp x= 294.. 382dp  88x50 dp LinearLayout Profile
+
+[S07 home: nav Home, tap Income tile -> Add income dialog] PASS
+    - nav tab Home: injected tap at (193,2223) px -> visible change in 20 ms; header title fade completed in 31 ms (alpha samples 1.00,1.00, started at 1.00)
+    - nav Home: home header + balance visible 20 ms
+    - Income tile -> 'Add income' dialog: injected tap at (280,867) px -> dialog window "Add income" visible in 1080 ms
+    -   dialog window while opening (w x h @ ms after tap): [972x1800@1103ms, 972x1800@1104ms, 972x1800@1105ms, 972x1800@1110ms]; size stable after 1110 ms (4 samples)
+    - dialog open: title visible in 1080 ms, window size stabilised in 1080 ms
+    - shot 11-add-income-dialog.png: 1080x2400 px, 276184 bytes; screenshot+PNG encode took 357 ms after the 1100 ms settle pause
+  dialog window: x=54..1026 y=332..2132 (972x1800 px = 370x686 dp) on a 1080x2209 px screen
+  dialog centring: left margin=21dp right margin=21dp delta=0px
+  nodes: total=45 app=45 text=22 clickable=16 editable=2
+  touch targets below 48dp (13):
+    - (no label Spinner) 327x45dp at y=186dp
+    - Cash 105x40dp at y=266dp
+    - UPI 106x40dp at y=266dp
+    - Card 106x40dp at y=266dp
+    - Cheque 105x40dp at y=311dp
+    - Bank transfer 106x40dp at y=311dp
+    - Other 106x40dp at y=311dp
+    - INR 105x40dp at y=420dp
+    - GBP 106x40dp at y=420dp
+    - USD 106x40dp at y=420dp
+    ... +3 more
+  tap rows (same vertical centre, +/-4px) (5):
+    - y=285dp: Cash 105x40dp | UPI 106x40dp gap 5dp | Card 106x40dp gap 5dp | height delta 0px
+    - y=331dp: Cheque 105x40dp | Bank transfer 106x40dp gap 5dp | Other 106x40dp gap 5dp | height delta 0px
+    - y=440dp: INR 105x40dp | GBP 106x40dp gap 5dp | USD 106x40dp gap 5dp | height delta 0px
+    - y=571dp: 19 Dec 2026 277x48dp | (no label ImageButton) 44x44dp gap 6dp | height delta 11px
+    - y=643dp: Cancel 86x46dp | Save 80x46dp gap 10dp | height delta 0px
+  editable fields (2):
+    y=  88dp x=  22.. 349dp 327x63 dp 0.00
+    y= 464dp x=  22.. 349dp 327x49 dp Notes (optional)
+  texts in dialog (22, top to bottom):
+    y=  16dp x=  18.. 352dp TextView       Add income
+    y=  58dp x=  22.. 349dp TextView       Amount
+    y=  88dp x=  22.. 349dp EditText       0.00
+    y= 155dp x=  22.. 349dp TextView       Category
+    y= 200dp x=  38.. 307dp TextView       None
+    y= 231dp x=  22.. 349dp TextView       Payment method
+    y= 266dp x=  22.. 127dp TextView       Cash
+    y= 266dp x= 132.. 238dp TextView       UPI
+    y= 266dp x= 243.. 349dp TextView       Card
+    y= 311dp x=  22.. 127dp TextView       Cheque
+    y= 311dp x= 132.. 238dp TextView       Bank transfer
+    y= 311dp x= 243.. 349dp TextView       Other
+    y= 355dp x=  22.. 349dp TextView       Details
+    y= 386dp x=  22.. 349dp TextView       Currency
+    y= 420dp x=  22.. 127dp TextView       INR
+    y= 420dp x= 132.. 238dp TextView       GBP
+    y= 420dp x= 243.. 349dp TextView       USD
+    y= 464dp x=  22.. 349dp EditText       Notes (optional)
+    y= 517dp x=  22.. 349dp TextView       Date
+    y= 547dp x=  22.. 299dp Button         19 Dec 2026
+    y= 620dp x= 176.. 262dp Button         Cancel
+    y= 620dp x= 272.. 352dp Button         Save
+  tap targets (16, top to bottom):
+    y=  88dp x=  22.. 349dp 327x63 dp EditText       0.00
+    y= 186dp x=  22.. 349dp 327x45 dp Spinner        (no label Spinner)
+    y= 266dp x=  22.. 127dp 105x40 dp TextView       Cash
+    y= 266dp x= 132.. 238dp 106x40 dp TextView       UPI
+    y= 266dp x= 243.. 349dp 106x40 dp TextView       Card
+    y= 311dp x=  22.. 127dp 105x40 dp TextView       Cheque
+    y= 311dp x= 132.. 238dp 106x40 dp TextView       Bank transfer
+    y= 311dp x= 243.. 349dp 106x40 dp TextView       Other
+    y= 420dp x=  22.. 127dp 105x40 dp TextView       INR
+    y= 420dp x= 132.. 238dp 106x40 dp TextView       GBP
+    y= 420dp x= 243.. 349dp 106x40 dp TextView       USD
+    y= 464dp x=  22.. 349dp 327x49 dp EditText       Notes (optional)
+    y= 547dp x=  22.. 299dp 277x48 dp Button         19 Dec 2026
+    y= 549dp x= 305.. 349dp  44x44 dp ImageButton    (no label ImageButton)
+    y= 620dp x= 176.. 262dp  86x46 dp Button         Cancel
+    y= 620dp x= 272.. 352dp  80x46 dp Button         Save
+
+[S08 income dialog: amount, Bank transfer > SBI, notes] PASS
+    - typed amount 5000 in 13 ms
+    - payment method Bank transfer: injected tap on "Bank transfer" at (539,1201) px -> panel visible in 0 ms
+    - bank SBI: injected tap on "SBI" at (249,1426) px -> panel visible in 0 ms
+    - typed note 'ScreenshotTest salary' in 99 ms
+    - shot 12-add-income-filled.png: 1080x2400 px, 292956 bytes; screenshot+PNG encode took 154 ms after the 1100 ms settle pause
+  dialog window: x=54..1026 y=272..2192 (972x1920 px = 370x731 dp) on a 1080x2209 px screen
+  dialog centring: left margin=21dp right margin=21dp delta=0px
+  nodes: total=48 app=48 text=24 clickable=18 editable=2
+  touch targets below 48dp (15):
+    - (no label Spinner) 327x45dp at y=186dp
+    - Cash 105x40dp at y=266dp
+    - UPI 106x40dp at y=266dp
+    - Card 106x40dp at y=266dp
+    - Cheque 105x40dp at y=311dp
+    - Bank transfer 106x40dp at y=311dp
+    - Other 106x40dp at y=311dp
+    - SBI 105x40dp at y=420dp
+    - Indian Bank 106x40dp at y=420dp
+    - Federal Bank 106x40dp at y=420dp
+    ... +5 more
+  tap rows (same vertical centre, +/-4px) (6):
+    - y=285dp: Cash 105x40dp | UPI 106x40dp gap 5dp | Card 106x40dp gap 5dp | height delta 0px
+    - y=331dp: Cheque 105x40dp | Bank transfer 106x40dp gap 5dp | Other 106x40dp gap 5dp | height delta 0px
+    - y=440dp: SBI 105x40dp | Indian Bank 106x40dp gap 5dp | Federal Bank 106x40dp gap 5dp | height delta 0px
+    - y=485dp: IOB 105x40dp | Other 106x40dp gap 5dp | height delta 0px
+    - y=616dp: 19 Dec 2026 277x48dp | (no label ImageButton) 44x44dp gap 6dp | height delta 11px
+    - y=689dp: Cancel 86x46dp | Save 80x46dp gap 10dp | height delta 0px
+  editable fields (2):
+    y=  88dp x=  22.. 349dp 327x63 dp 5000
+    y= 509dp x=  22.. 349dp 327x49 dp ScreenshotTest salary
+  texts in dialog (24, top to bottom):
+    y=  16dp x=  18.. 352dp TextView       Add income
+    y=  58dp x=  22.. 349dp TextView       Amount
+    y=  88dp x=  22.. 349dp EditText       5000
+    y= 155dp x=  22.. 349dp TextView       Category
+    y= 200dp x=  38.. 307dp TextView       None
+    y= 231dp x=  22.. 349dp TextView       Payment method
+    y= 266dp x=  22.. 127dp TextView       Cash
+    y= 266dp x= 132.. 238dp TextView       UPI
+    y= 266dp x= 243.. 349dp TextView       Card
+    y= 311dp x=  22.. 127dp TextView       Cheque
+    y= 311dp x= 132.. 238dp TextView       Bank transfer
+    y= 311dp x= 243.. 349dp TextView       Other
+    y= 355dp x=  22.. 349dp TextView       Details
+    y= 386dp x=  22.. 349dp TextView       Bank
+    y= 420dp x=  22.. 127dp TextView       SBI
+    y= 420dp x= 132.. 238dp TextView       Indian Bank
+    y= 420dp x= 243.. 349dp TextView       Federal Bank
+    y= 466dp x=  22.. 127dp TextView       IOB
+    y= 466dp x= 132.. 238dp TextView       Other
+    y= 509dp x=  22.. 349dp EditText       ScreenshotTest salary
+    y= 562dp x=  22.. 349dp TextView       Date
+    y= 593dp x=  22.. 299dp Button         19 Dec 2026
+    y= 666dp x= 176.. 262dp Button         Cancel
+    y= 666dp x= 272.. 352dp Button         Save
+  tap targets (18, top to bottom):
+    y=  88dp x=  22.. 349dp 327x63 dp EditText       5000
+    y= 186dp x=  22.. 349dp 327x45 dp Spinner        (no label Spinner)
+    y= 266dp x=  22.. 127dp 105x40 dp TextView       Cash
+    y= 266dp x= 132.. 238dp 106x40 dp TextView       UPI
+    y= 266dp x= 243.. 349dp 106x40 dp TextView       Card
+    y= 311dp x=  22.. 127dp 105x40 dp TextView       Cheque
+    y= 311dp x= 132.. 238dp 106x40 dp TextView       Bank transfer
+    y= 311dp x= 243.. 349dp 106x40 dp TextView       Other
+    y= 420dp x=  22.. 127dp 105x40 dp TextView       SBI
+    y= 420dp x= 132.. 238dp 106x40 dp TextView       Indian Bank
+    y= 420dp x= 243.. 349dp 106x40 dp TextView       Federal Bank
+    y= 466dp x=  22.. 127dp 105x40 dp TextView       IOB
+    y= 466dp x= 132.. 238dp 106x40 dp TextView       Other
+    y= 509dp x=  22.. 349dp 327x49 dp EditText       ScreenshotTest salary
+    y= 593dp x=  22.. 299dp 277x48 dp Button         19 Dec 2026
+    y= 595dp x= 305.. 349dp  44x44 dp ImageButton    (no label ImageButton)
+    y= 666dp x= 176.. 262dp  86x46 dp Button         Cancel
+    y= 666dp x= 272.. 352dp  80x46 dp Button         Save
+
+[S09 income dialog: Save, verify in Recent transactions] PASS
+    - Save income: injected tap on dialog control "Save" at (872,2080) px -> ready in 62575 ms
+    - dialog closed 62575 ms after the tap
+    - income row with note 'ScreenshotTest salary' is visible on Home (saved)
+    - shot 13-home-after-income.png: 1080x2400 px, 376488 bytes; screenshot+PNG encode took 155 ms after the 1100 ms settle pause
+  screen 1080x2209 px | density 2.63 | logical 411x842 dp | fontScale 1.00
+  views: total=90 visible=75 text=24 clickable=15
+  scroll: ScrollView at top=302dp, offset y=0px, range 0..0px (content 636dp, viewport 675dp)
+  text truncated with ellipsis (2):
+    - 19 Dec 2026, 04:58 AM · Screensho... at y=617dp
+    - 19 Dec 2026, 04:56 AM · Screensho... at y=677dp
+  texts smaller than 10sp (2):
+    - Direct is 9.0sp at y=618dp
+    - Direct is 9.0sp at y=678dp
+  touch targets below 48dp (4):
+    - (no label ImageButton) 30x30dp at y=67dp
+    - (no label ImageButton) 30x30dp at y=67dp
+    - (no label ImageButton) 30x30dp at y=67dp
+    - (no label ImageButton) 30x30dp at y=67dp
+  tap rows (same vertical centre, +/-4px) (4):
+    - y=82dp: (no label ImageButton) 30x30dp | (no label ImageButton) 30x30dp gap 4dp | (no label ImageButton) 30x30dp gap 4dp | (no label ImageButton) 30x30dp gap 4dp | height delta 0px | span x=254..384dp
+    - y=330dp: Income 182x119dp | Expenses 182x119dp gap 16dp | height delta 0px | span x=16..395dp
+    - y=463dp: Debt 182x119dp | UPI 182x119dp gap 16dp | height delta 0px | span x=16..395dp
+    - y=837dp: Home 88x50dp | Budgets 88x50dp gap 0dp | Insights 88x50dp gap 0dp | Profile 88x50dp gap 0dp | height delta 0px | span x=30..382dp
+  visible texts (24, top to bottom):
+    y=  69dp x=  16.. 234dp  17.9sp #1D232E MY FINANCE
+    y= 157dp x=  38.. 374dp  11.0sp #535D72 TOTAL BALANCE
+    y= 173dp x=  38.. 374dp  34.0sp #1D232E ₹4,749.50
+    y= 336dp x=  32.. 182dp  13.0sp #1D232E Income
+    y= 336dp x= 230.. 379dp  13.0sp #1D232E Expenses
+    y= 351dp x=  32.. 182dp  16.0sp #176B53 ₹5,000.00
+    y= 351dp x= 230.. 379dp  16.0sp #B2373D ₹250.50
+    y= 469dp x=  32.. 182dp  13.0sp #1D232E Debt
+    y= 469dp x= 230.. 379dp  13.0sp #1D232E UPI
+    y= 484dp x=  32.. 182dp  16.0sp #4C6BF5 ₹0.00
+    y= 484dp x= 230.. 379dp  16.0sp #3C8DBF ₹0.00
+    y= 555dp x=  36.. 376dp  13.0sp #535D72 Recent transactions
+    y= 592dp x=  90.. 279dp  15.0sp #1D232E Uncategorised
+    y= 600dp x= 287.. 376dp  13.0sp #176B53 +₹5,000.00
+    y= 617dp x= 133.. 279dp  12.0sp #535D72 19 Dec 2026, 04:58 AM · ScreenshotTest salary
+    y= 618dp x=  90.. 127dp   9.0sp #3C8DBF Direct
+    y= 652dp x=  90.. 292dp  15.0sp #1D232E Uncategorised
+    y= 659dp x= 300.. 376dp  13.0sp #B2373D -₹250.50
+    y= 677dp x= 133.. 292dp  12.0sp #535D72 19 Dec 2026, 04:56 AM · ScreenshotTest lunch
+    y= 678dp x=  90.. 127dp   9.0sp #3C8DBF Direct
+    y= 839dp x=  58..  89dp  11.0sp #3C8DBF Home
+    y= 839dp x= 140.. 183dp  11.0sp #535D72 Budgets
+    y= 839dp x= 229.. 270dp  11.0sp #535D72 Insights
+    y= 839dp x= 321.. 355dp  11.0sp #535D72 Profile
+  tap targets (14, top to bottom):
+    y=  67dp x= 254.. 283dp  30x30 dp ImageButton  (no label ImageButton)
+    y=  67dp x= 287.. 317dp  30x30 dp ImageButton  (no label ImageButton)
+    y=  67dp x= 321.. 350dp  30x30 dp ImageButton  (no label ImageButton)
+    y=  67dp x= 354.. 384dp  30x30 dp ImageButton  (no label ImageButton)
+    y= 271dp x=  16.. 198dp 182x119dp              Income
+    y= 271dp x= 214.. 395dp 182x119dp              Expenses
+    y= 404dp x=  16.. 198dp 182x119dp              Debt
+    y= 404dp x= 214.. 395dp 182x119dp              UPI
+    y= 584dp x=  36.. 376dp 340x60 dp LinearLayout Uncategorised
+    y= 643dp x=  36.. 376dp 340x60 dp LinearLayout Uncategorised
+    y= 812dp x=  30.. 118dp  88x50 dp LinearLayout Home
+    y= 812dp x= 118.. 206dp  88x50 dp LinearLayout Budgets
+    y= 812dp x= 206.. 294dp  88x50 dp LinearLayout Insights
+    y= 812dp x= 294.. 382dp  88x50 dp LinearLayout Profile
+
+[S10 home: tap Expenses tile, pick category Other in the spinner] FAIL
+    - nav tab Home: injected tap at (193,2223) px -> visible change in 0 ms
+    - Expenses tile -> 'Add expense' dialog: injected tap at (799,867) px -> dialog window "Add expense" visible in 416 ms
+    -   dialog window while opening (w x h @ ms after tap): [972x1800@561ms, 972x1800@858ms, 972x1800@892ms, 972x1800@893ms]; size stable after 893 ms (4 samples)
+    - dialog open: title visible in 416 ms
+    - spinner: tapped at (540,879) px but the popup row "Travel" did not appear
+    - spinner: accessibility taps not available (Travel row never appeared); using Espresso onData in the popup root
+    - FAILURE: RootViewWithoutFocusException: Waited for the root of the view hierarchy to have window focus and not request layout for 10 seconds. If you specified a non default root matcher, it may be picking a root that never takes focus. Root: Root{application-window-token=android.view.ViewRootImpl$W@8e9da60, window-token=android.view.ViewRootImpl$W@8e9da60, has-window-focus=false, layout-params-type=2, layo…
+    - shot failed-S10-home-tap-Expenses-tile-pick-category-Other-in-the-spinner.png: 1080x2400 px, 216389 bytes; screenshot+PNG encode took 140 ms after the 1100 ms settle pause
+
+[S11 expense dialog: custom category name + amount, Save] FAIL
+    - FAILURE: RootViewWithoutFocusException: Waited for the root of the view hierarchy to have window focus and not request layout for 10 seconds. If you specified a non default root matcher, it may be picking a root that never takes focus. Root: Root{application-window-token=android.view.ViewRootImpl$W@8e9da60, window-token=android.view.ViewRootImpl$W@8e9da60, has-window-focus=false, layout-params-type=2, layo…
+    - shot failed-S11-expense-dialog-custom-category-name-amount-Save.png: 1080x2400 px, 215978 bytes; screenshot+PNG encode took 150 ms after the 1100 ms settle pause
+
+[S12 home: swipe left across the header -> Budgets] FAIL
+    - nav tab Home: injected tap at (193,2223) px -> visible change in 119 ms
+    - swipe LEFT across header (Home -> Budgets): from (950,214) to (130,214) px in 180 ms
+    -   header title alpha while dragging: [1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00]; after release: [1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00]
+    -   page header "BUDGETS" visible in NOT SEEN; header fade to alpha 1.0 (190 ms design) finished in 43 ms [1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00,1.00]
+    - FAILURE: AssertionError: horizontal swipe-left on Home did not open Budgets (used the nav bar fallback)
+    - shot failed-S12-home-swipe-left-across-the-header-Budgets.png: 1080x2400 px, 438188 bytes; screenshot+PNG encode took 162 ms after the 1100 ms settle pause
+
+[S13 budgets: swipe down to top, swipe up, swipe back down] PASS
+    - swipe down on Budgets: from (540,928) to (540,1723) px in 280 ms
+    -   scrollY: before=0, during drag=[0 0 0 0 0 0 0 0 0 0 0 0] (px), at release=0, after release=[none], final=0; animated by 0 px (0 dp) (stopped at release — no fling/scroll animation)
+    -   moved +0 px (+0 dp); scrollable range 0..476 px (181 dp); settled 0 ms after release [at top]
+    - shot 18-budgets-top.png: 1080x2400 px, 438470 bytes; screenshot+PNG encode took 164 ms after the 1100 ms settle pause
+  screen 1080x2209 px | density 2.63 | logical 411x842 dp | fontScale 1.00
+  views: total=99 visible=84 text=33 clickable=18
+  scroll: ScrollView at top=302dp, offset y=0px, range 0..476px (content 856dp, viewport 675dp)
+  touch targets below 48dp (13):
+    - (no label ImageButton) 32x32dp at y=66dp
+    - (no label ImageButton) 30x30dp at y=67dp
+    - (no label ImageButton) 30x30dp at y=67dp
+    - (no label ImageButton) 30x30dp at y=67dp
+    - (no label ImageButton) 30x30dp at y=67dp
+    - + 36x36dp at y=139dp
+    - Budgets 142x40dp at y=137dp
+    - Savings 142x40dp at y=137dp
+    - (no label ImageButton) 36x36dp at y=139dp
+    - Monthly Plan 149x42dp at y=186dp
+    ... +3 more
+  tap rows (same vertical centre, +/-4px) (4):
+    - y=82dp: (no label ImageButton) 32x32dp | (no label ImageButton) 30x30dp gap 208dp | (no label ImageButton) 30x30dp gap 4dp | (no label ImageButton) 30x30dp gap 4dp | (no label ImageButton) 30x30dp gap 4dp | height delta 6px | span x=14..384dp
+    - y=157dp: + 36x36dp | Budgets 142x40dp gap 12dp | Savings 142x40dp gap 0dp | (no label ImageButton) 36x36dp gap 12dp | height delta 11px | span x=16..395dp
+    - y=256dp: 19 57x44dp | December 111x44dp gap 8dp | 2026 75x44dp gap 8dp | height delta 0px | span x=76..335dp
+    - y=837dp: Home 88x50dp | Budgets 88x50dp gap 0dp | Insights 88x50dp gap 0dp | Profile 88x50dp gap 0dp | height delta 0px | span x=30..382dp
+  visible texts (33, top to bottom):
+    y=  69dp x=  53.. 234dp  17.9sp #1D232E BUDGETS
+    y= 137dp x=  64.. 206dp  13.0sp #1D232E Budgets [tappable]
+    y= 137dp x= 206.. 348dp  13.0sp #535D72 Savings [tappable]
+    y= 139dp x=  16..  52dp  22.0sp #2E46BD + [tappable]
+    y= 186dp x= 131.. 280dp  16.0sp #1D232E Monthly Plan [tappable]
+    y= 234dp x=  76.. 133dp  14.0sp #1D232E 19 [tappable]
+    y= 234dp x= 141.. 253dp  14.0sp #1D232E December [tappable]
+    y= 234dp x= 261.. 335dp  14.0sp #1D232E 2026 [tappable]
+    y= 323dp x=  38.. 184dp  19.0sp #1D232E ₹0.00
+    y= 323dp x= 227.. 374dp  19.0sp #176B53 ▲ ₹4,749.50
+    y= 359dp x=  38.. 184dp  12.0sp #535D72 Balance: Dec 1
+    y= 359dp x= 227.. 374dp  12.0sp #535D72 Balance: Dec 31
+    y= 470dp x=  36.. 376dp  15.0sp #1D232E Smart Budget Overview
+    y= 492dp x=  36.. 376dp  12.0sp #535D72 Adjusts daily based on your monthly spending ...
+    y= 540dp x=  58.. 184dp  12.0sp #535D72 Today's Budget
+    y= 540dp x= 227.. 354dp  12.0sp #535D72 Spent Today
+    y= 555dp x=  58.. 184dp  18.0sp #176B53 ₹0.00
+    y= 555dp x= 227.. 354dp  18.0sp #B2373D ₹250.50
+    y= 585dp x=  58.. 184dp  11.0sp #535D72 13 days left in cycle
+    y= 585dp x= 227.. 354dp  11.0sp #535D72 Above daily pace
+    y= 641dp x=  58.. 184dp  12.0sp #535D72 Left for Today
+    y= 641dp x= 227.. 354dp  12.0sp #535D72 Left This Week
+    y= 656dp x=  58.. 184dp  18.0sp #B2373D -₹250.50
+    y= 656dp x= 227.. 354dp  18.0sp #B2373D -₹250.50
+    y= 686dp x=  58.. 184dp  11.0sp #535D72 Over today's limit
+    y= 686dp x= 227.. 354dp  11.0sp #535D72 2 days left this week
+    y= 742dp x=  58.. 354dp  12.0sp #535D72 Tomorrow's Budget Preview
+    y= 757dp x=  58.. 354dp  18.0sp #176B53 ₹0.00
+    y= 787dp x=  58.. 354dp  11.0sp #535D72 Up from today's underspending
+    y= 839dp x=  58..  89dp  11.0sp #535D72 Home
+    y= 839dp x= 140.. 183dp  11.0sp #3C8DBF Budgets
+    y= 839dp x= 229.. 270dp  11.0sp #535D72 Insights
+    y= 839dp x= 321.. 355dp  11.0sp #535D72 Profile
+  tap targets (17, top to bottom):
+    y=  66dp x=  14..  46dp  32x32 dp ImageButton  (no label ImageButton)
+    y=  67dp x= 254.. 283dp  30x30 dp ImageButton  (no label ImageButton)
+    y=  67dp x= 287.. 317dp  30x30 dp ImageButton  (no label ImageButton)
+    y=  67dp x= 321.. 350dp  30x30 dp ImageButton  (no label ImageButton)
+    y=  67dp x= 354.. 384dp  30x30 dp ImageButton  (no label ImageButton)
+    y= 137dp x=  64.. 206dp 142x40 dp DepthText    Budgets
+    y= 137dp x= 206.. 348dp 142x40 dp DepthText    Savings
+    y= 139dp x=  16..  52dp  36x36 dp TextView     +
+    y= 139dp x= 360.. 395dp  36x36 dp ImageButton  (no label ImageButton)
+    y= 186dp x= 131.. 280dp 149x42 dp DepthText    Monthly Plan
+    y= 234dp x=  76.. 133dp  57x44 dp DepthText    19
+    y= 234dp x= 141.. 253dp 111x44 dp DepthText    December
+    y= 234dp x= 261.. 335dp  75x44 dp DepthText    2026
+    y= 812dp x=  30.. 118dp  88x50 dp LinearLayout Home
+    y= 812dp x= 118.. 206dp  88x50 dp LinearLayout Budgets
+    y= 812dp x= 206.. 294dp  88x50 dp LinearLayout Insights
+    y= 812dp x= 294.. 382dp  88x50 dp LinearLayout Profile
+    - swipe up on Budgets: from (540,1723) to (540,928) px in 320 ms
+    -   scrollY: before=0, during drag=[46 112 178 245 311 377 443 476 476 476 476 476] (px), at release=476, after release=[none], final=476; animated by 0 px (0 dp) (stopped at release — no fling/scroll animation)
+    -   moved +476 px (+181 dp); scrollable range 0..476 px (181 dp); settled 0 ms after release [at bottom]
+    - shot 19-budgets-scrolled.png: 1080x2400 px, 431621 bytes; screenshot+PNG encode took 164 ms after the 1100 ms settle pause
+  screen 1080x2209 px | density 2.63 | logical 411x842 dp | fontScale 1.00
+  views: total=99 visible=74 text=29 clickable=11
+  scroll: ScrollView at top=302dp, offset y=476px, range 0..476px (content 856dp, viewport 675dp)
+  touch targets below 48dp (6):
+    - (no label ImageButton) 32x32dp at y=66dp
+    - (no label ImageButton) 30x30dp at y=67dp
+    - (no label ImageButton) 30x30dp at y=67dp
+    - (no label ImageButton) 30x30dp at y=67dp
+    - (no label ImageButton) 30x30dp at y=67dp
+    - + 36x36dp at y=127dp
+  tap rows (same vertical centre, +/-4px) (2):
+    - y=82dp: (no label ImageButton) 32x32dp | (no label ImageButton) 30x30dp gap 208dp | (no label ImageButton) 30x30dp gap 4dp | (no label ImageButton) 30x30dp gap 4dp | (no label ImageButton) 30x30dp gap 4dp | height delta 6px | span x=14..384dp
+    - y=837dp: Home 88x50dp | Budgets 88x50dp gap 0dp | Insights 88x50dp gap 0dp | Profile 88x50dp gap 0dp | height delta 0px | span x=30..382dp
+  visible texts (29, top to bottom):
+    y=  69dp x=  53.. 234dp  17.9sp #1D232E BUDGETS
+    y= 127dp x=  16..  52dp  22.0sp #2E46BD + [tappable]
+    y= 142dp x=  38.. 184dp  19.0sp #1D232E ₹0.00
+    y= 142dp x= 227.. 374dp  19.0sp #176B53 ▲ ₹4,749.50
+    y= 178dp x=  38.. 184dp  12.0sp #535D72 Balance: Dec 1
+    y= 178dp x= 227.. 374dp  12.0sp #535D72 Balance: Dec 31
+    y= 288dp x=  36.. 376dp  15.0sp #1D232E Smart Budget Overview
+    y= 310dp x=  36.. 376dp  12.0sp #535D72 Adjusts daily based on your monthly spending ...
+    y= 358dp x=  58.. 184dp  12.0sp #535D72 Today's Budget
+    y= 358dp x= 227.. 354dp  12.0sp #535D72 Spent Today
+    y= 373dp x=  58.. 184dp  18.0sp #176B53 ₹0.00
+    y= 373dp x= 227.. 354dp  18.0sp #B2373D ₹250.50
+    y= 403dp x=  58.. 184dp  11.0sp #535D72 13 days left in cycle
+    y= 403dp x= 227.. 354dp  11.0sp #535D72 Above daily pace
+    y= 460dp x=  58.. 184dp  12.0sp #535D72 Left for Today
+    y= 460dp x= 227.. 354dp  12.0sp #535D72 Left This Week
+    y= 475dp x=  58.. 184dp  18.0sp #B2373D -₹250.50
+    y= 475dp x= 227.. 354dp  18.0sp #B2373D -₹250.50
+    y= 505dp x=  58.. 184dp  11.0sp #535D72 Over today's limit
+    y= 505dp x= 227.. 354dp  11.0sp #535D72 2 days left this week
+    y= 561dp x=  58.. 354dp  12.0sp #535D72 Tomorrow's Budget Preview
+    y= 576dp x=  58.. 354dp  18.0sp #176B53 ₹0.00
+    y= 606dp x=  58.. 354dp  11.0sp #535D72 Up from today's underspending
+    y= 695dp x=  36.. 376dp  15.0sp #1D232E Budget Breakdown
+    y= 723dp x=  36.. 376dp  13.0sp #535D72 No budgets yet. Tap + Add budget above.
+    y= 839dp x=  58..  89dp  11.0sp #535D72 Home
+    y= 839dp x= 140.. 183dp  11.0sp #3C8DBF Budgets
+    y= 839dp x= 229.. 270dp  11.0sp #535D72 Insights
+    y= 839dp x= 321.. 355dp  11.0sp #535D72 Profile
+  tap targets (10, top to bottom):
+    y=  66dp x=  14..  46dp  32x32 dp ImageButton  (no label ImageButton)
+    y=  67dp x= 254.. 283dp  30x30 dp ImageButton  (no label ImageButton)
+    y=  67dp x= 287.. 317dp  30x30 dp ImageButton  (no label ImageButton)
+    y=  67dp x= 321.. 350dp  30x30 dp ImageButton  (no label ImageButton)
+    y=  67dp x= 354.. 384dp  30x30 dp ImageButton  (no label ImageButton)
+    y= 127dp x=  16..  52dp  36x36 dp TextView     +
+    y= 812dp x=  30.. 118dp  88x50 dp LinearLayout Home
+    y= 812dp x= 118.. 206dp  88x50 dp LinearLayout Budgets
+    y= 812dp x= 206.. 294dp  88x50 dp LinearLayout Insights
+    y= 812dp x= 294.. 382dp  88x50 dp LinearLayout Profile
+    - swipe down on Budgets #1: from (540,928) to (540,1723) px in 300 ms
+    -   scrollY: before=476, during drag=[430 364 298 232 165 99 33 0 0 0 0 0] (px), at release=0, after release=[none], final=0; animated by 0 px (0 dp) (stopped at release — no fling/scroll animation)
+    -   moved -476 px (-181 dp); scrollable range 0..476 px (181 dp); settled 0 ms after release [at top]
+    - swipe down on Budgets #2: from (540,928) to (540,1723) px in 300 ms
+    -   scrollY: before=0, during drag=[0 0 0 0 0 0 0 0 0 0 0 0] (px), at release=0, after release=[none], final=0; animated by 0 px (0 dp) (stopped at release — no fling/scroll animation)
+    -   moved +0 px (+0 dp); scrollable range 0..476 px (181 dp); settled 0 ms after release [at top]
+

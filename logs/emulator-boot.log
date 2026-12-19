@@ -1,0 +1,72 @@
+== per-attempt results
+-- attempts/api33.txt
+api=33
+outcome=test-timeout
+reason=ScreenshotTest did not finish within 540s (22 screenshot(s) captured before the timeout)
+script_start_epoch=1797656190
+emu_start_epoch=1797656141
+booted_epoch=1797656190
+elapsed_s=556
+finished_utc=2026-12-19T05:05:46Z
+step_s=674
+avd_s=67
+boot_s=49
+
+== capture script progress (boot-progress.log)
+    PASS S08 income dialog: amount, Bank transfer > SBI, notes
+    PASS S09 income dialog: Save, verify in Recent transactions
+    FAIL S10 home: tap Expenses tile, pick category Other in the spinner — RootViewWithoutFocusException: Waited for the root of the view hierarchy to have window focus and not request layout for 10 seconds. If you specified a non default root matcher, it may be picking a root that never takes focus. Root: Root{application-window-token=android.view.ViewRootImpl$W@8e9da60, window-token=android.view.ViewRootImpl$W@8e9da60, has-window-focus=false, layout-params-type=2, layo…
+    FAIL S11 expense dialog: custom category name + amount, Save — RootViewWithoutFocusException: Waited for the root of the view hierarchy to have window focus and not request layout for 10 seconds. If you specified a non default root matcher, it may be picking a root that never takes focus. Root: Root{application-window-token=android.view.ViewRootImpl$W@8e9da60, window-token=android.view.ViewRootImpl$W@8e9da60, has-window-focus=false, layout-params-type=2, layo…
+    FAIL S12 home: swipe left across the header -> Budgets — AssertionError: horizontal swipe-left on Home did not open Budgets (used the nav bar fallback)
+    PASS S13 budgets: swipe down to top, swipe up, swipe back down
+[05:05:46] ScreenshotTest observations: screenshots/observations.txt (1011 lines: per-interaction timings, scroll animation samples, per-screenshot layout audits)
+[05:05:46] Collected 22 screenshot(s) in screenshots
+total 16740
+drwxr-xr-x  2 runner runner    4096 Dec 19 05:05 .
+drwxr-xr-x 13 runner runner    4096 Dec 19 04:56 ..
+-rw-r--r--  1 runner runner  292747 Dec 19 05:05 01-home.png
+-rw-r--r--  1 runner runner  293362 Dec 19 05:05 02-home-scrolled.png
+-rw-r--r--  1 runner runner  292717 Dec 19 05:05 03-home-top.png
+-rw-r--r--  1 runner runner  276654 Dec 19 05:05 04-add-expense-dialog.png
+-rw-r--r--  1 runner runner  274081 Dec 19 05:05 05-expense-method-upi.png
+-rw-r--r--  1 runner runner  286785 Dec 19 05:05 06-expense-method-card.png
+-rw-r--r--  1 runner runner  287647 Dec 19 05:05 07-expense-method-bank.png
+-rw-r--r--  1 runner runner  290555 Dec 19 05:05 08-expense-method-cheque.png
+-rw-r--r--  1 runner runner  288207 Dec 19 05:05 09-expense-filled.png
+-rw-r--r--  1 runner runner  327934 Dec 19 05:05 10-home-after-expense.png
+-rw-r--r--  1 runner runner  276184 Dec 19 05:05 11-add-income-dialog.png
+-rw-r--r--  1 runner runner  292956 Dec 19 05:05 12-add-income-filled.png
+-rw-r--r--  1 runner runner  376488 Dec 19 05:05 13-home-after-income.png
+-rw-r--r--  1 runner runner  438470 Dec 19 05:05 18-budgets-top.png
+-rw-r--r--  1 runner runner  431621 Dec 19 05:05 19-budgets-scrolled.png
+-rw-r--r--  1 runner runner  272661 Dec 19 05:05 20-new-budget-dialog.png
+-rw-r--r--  1 runner runner  283388 Dec 19 05:05 21-new-budget-filled.png
+-rw-r--r--  1 runner runner       0 Dec 19 05:05 crash.txt
+-rw-r--r--  1 runner runner     122 Dec 19 04:56 emulator-info.txt
+-rw-r--r--  1 runner runner  216389 Dec 19 05:05 failed-S10-home-tap-Expenses-tile-pick-category-Other-in-the-spinner.png
+-rw-r--r--  1 runner runner  215978 Dec 19 05:05 failed-S11-expense-dialog-custom-category-name-amount-Save.png
+-rw-r--r--  1 runner runner  438188 Dec 19 05:05 failed-S12-home-swipe-left-across-the-header-Budgets.png
+-rw-r--r--  1 runner runner  441134 Dec 19 05:05 failed-S14-budgets-add-a-budget-and-Save.png
+-rw-r--r--  1 runner runner  484931 Dec 19 05:05 final-screen.png
+-rw-r--r--  1 runner runner     193 Dec 19 05:05 instrument.log
+-rw-r--r--  1 runner runner 9932372 Dec 19 05:05 logcat.txt
+-rw-r--r--  1 runner runner   62598 Dec 19 05:05 observations.txt
+-rw-r--r--  1 runner runner    1713 Dec 19 05:05 report.txt
+[05:05:46] RESULT test-timeout: ScreenshotTest did not finish within 540s (22 screenshot(s) captured before the timeout)
+
+== adb devices
+List of devices attached
+
+
+== emulator process
+
+== AVD directory
+total 16
+drwxr-xr-x 3 runner runner 4096 Dec 19 04:55 .
+drwxr-xr-x 3 runner runner 4096 Dec 19 04:55 ..
+drwxr-xr-x 4 runner runner 4096 Dec 19 05:05 test.avd
+-rw-r--r-- 1 runner runner   81 Dec 19 04:55 test.ini
+
+== device state / logcat
+Device not reachable via adb (emulator never came online).
+boot-ok marker: present (emulator booted, APKs installed)
