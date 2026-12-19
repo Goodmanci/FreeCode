@@ -74,6 +74,59 @@ public class Security {
     }
     public static void removePin(Context c) { sp(c).edit().remove("pin_hash").remove("pin_salt").remove("rec_hash").remove("rec_salt").putBoolean("bio", false).putInt("fails", 0).putLong("until", 0).apply(); }
 
+    // ---------- secrets at rest (Android Keystore, AES-256-GCM) ----------
+    // Used for the optional Private Server / NAS password so it is not stored in plain text in SharedPreferences.
+    // The key never leaves the Android Keystore and cannot be read out of the app.
+    static final String SECRET_ALIAS = "mf_secure_prefs_v1";
+
+    static javax.crypto.SecretKey secretKey(boolean create) throws Exception {
+        java.security.KeyStore ks = java.security.KeyStore.getInstance("AndroidKeyStore");
+        ks.load(null);
+        if (ks.containsAlias(SECRET_ALIAS)) return (javax.crypto.SecretKey) ks.getKey(SECRET_ALIAS, null);
+        if (!create) return null;
+        javax.crypto.KeyGenerator kg = javax.crypto.KeyGenerator.getInstance("AES", "AndroidKeyStore");
+        kg.init(new android.security.keystore.KeyGenParameterSpec.Builder(SECRET_ALIAS,
+                android.security.keystore.KeyProperties.PURPOSE_ENCRYPT | android.security.keystore.KeyProperties.PURPOSE_DECRYPT)
+                .setBlockModes(android.security.keystore.KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(android.security.keystore.KeyProperties.ENCRYPTION_PADDING_NONE)
+                .setKeySize(256)
+                .build());
+        return kg.generateKey();
+    }
+
+    /** Encrypts a secret for SharedPreferences: returns "enc:" + base64(iv || ciphertext).
+     *  If the Keystore is unavailable the value is kept as "plain:" + value so nothing is ever lost. */
+    public static String encryptSecret(String value) {
+        if (value == null || value.isEmpty()) return "";
+        try {
+            javax.crypto.Cipher ci = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
+            ci.init(javax.crypto.Cipher.ENCRYPT_MODE, secretKey(true));
+            byte[] iv = ci.getIV(), ct = ci.doFinal(value.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            byte[] all = new byte[iv.length + ct.length];
+            System.arraycopy(iv, 0, all, 0, iv.length);
+            System.arraycopy(ct, 0, all, iv.length, ct.length);
+            return "enc:" + Base64.encodeToString(all, Base64.NO_WRAP);
+        } catch (Exception e) {
+            return "plain:" + value;
+        }
+    }
+
+    /** Reverses encryptSecret. Legacy plain values (saved before encryption existed) are returned unchanged. */
+    public static String decryptSecret(String stored) {
+        if (stored == null || stored.isEmpty()) return "";
+        if (stored.startsWith("plain:")) return stored.substring(6);
+        if (!stored.startsWith("enc:")) return stored;
+        try {
+            byte[] all = Base64.decode(stored.substring(4), Base64.NO_WRAP);
+            byte[] iv = java.util.Arrays.copyOfRange(all, 0, 12), ct = java.util.Arrays.copyOfRange(all, 12, all.length);
+            javax.crypto.Cipher ci = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
+            ci.init(javax.crypto.Cipher.DECRYPT_MODE, secretKey(false), new javax.crypto.spec.GCMParameterSpec(128, iv));
+            return new String(ci.doFinal(ct), java.nio.charset.StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            return ""; // key gone or value corrupt: the user is asked to re-enter the password
+        }
+    }
+
     // ---------- options ----------
     public static final String[] TIMEOUT_LABELS = {"Every time the app is reopened", "After 1 minute", "After 5 minutes", "After 15 minutes"};
     static final long[] TIMEOUT_MS = {0, 60000, 300000, 900000};

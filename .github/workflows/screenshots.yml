@@ -29,7 +29,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write        # only used to force-push the latest run report to the ci-results branch
   pull-requests: write   # only used to post the failure-log comment on same-repo PRs
 
 jobs:
@@ -614,3 +614,63 @@ jobs:
           path: logs/
           if-no-files-found: warn
           retention-days: 14
+
+      # ---------- Published report (plain files on a branch, no download needed) ----------
+      - name: Publish run report to the ci-results branch
+        # Keeps the latest run's summary, logs and screenshots in the repo as plain files:
+        #   https://raw.githubusercontent.com/<owner>/<repo>/ci-results/summary.md
+        #   .../boot-progress.log  .../instrument.log  .../attempts/api33.txt  .../screenshots/*.png
+        #   .../report.txt (per-step PASS/FAIL)  .../observations.txt (timings + layout audits)
+        # so the result can be read without downloading artifacts or opening the Actions UI.
+        # The push goes to the ci-results branch, which is not in on.push.branches, so it
+        # cannot re-trigger this workflow.
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          JOB_STATUS: ${{ job.status }}
+          OUT33: ${{ steps.api33.outcome }}
+          OUT34: ${{ steps.api34.outcome }}
+        run: |
+          set +e
+          REPORT="$(mktemp -d)"
+          mkdir -p "$REPORT/attempts" "$REPORT/logs" "$REPORT/screenshots"
+
+          # The job's summary (Emulator attempts + failure logs) is the file GitHub renders
+          # in the Summary tab; copy it verbatim as summary.md.
+          if [ -f "$GITHUB_STEP_SUMMARY" ]; then cp "$GITHUB_STEP_SUMMARY" "$REPORT/summary.md"; fi
+          if [ -f boot-progress.log ]; then cp boot-progress.log "$REPORT/boot-progress.log"; fi
+          if [ -f instrument.log ]; then cp instrument.log "$REPORT/instrument.log"; fi
+          if [ -d attempts ]; then cp -r attempts/. "$REPORT/attempts/"; fi
+          if [ -d logs ]; then cp -r logs/. "$REPORT/logs/"; fi
+          if [ -d screenshots ]; then cp -r screenshots/. "$REPORT/screenshots/"; fi
+          # The test's per-step PASS/FAIL list and the detailed observations are worth having at the report root as well.
+          if [ -f screenshots/report.txt ]; then cp screenshots/report.txt "$REPORT/report.txt"; fi
+          if [ -f screenshots/observations.txt ]; then cp screenshots/observations.txt "$REPORT/observations.txt"; fi
+          # Device diagnostics captured by capture-screenshots.sh: keep a copy at the report root too,
+          # so they are readable directly from ci-results/ (they also stay in ci-results/screenshots/).
+          if [ -f screenshots/logcat.txt ]; then cp screenshots/logcat.txt "$REPORT/logcat.txt"; fi
+          if [ -f screenshots/crash.txt ]; then cp screenshots/crash.txt "$REPORT/crash.txt"; fi
+          {
+            echo "run_id=${{ github.run_id }}"
+            echo "run_number=${{ github.run_number }}"
+            echo "sha=${{ github.sha }}"
+            echo "commit=${GITHUB_SHA}"
+            echo "event=${{ github.event_name }}"
+            echo "job_status=$JOB_STATUS"
+            echo "api33=$OUT33"
+            echo "api34=$OUT34"
+            echo "published_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          } > "$REPORT/run.txt"
+          find "$REPORT" -name '*.tmp' -delete
+
+          cd "$REPORT" || exit 0
+          git init -q -b ci-results
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "CI report: run #${{ github.run_number }} (${{ github.run_id }})" >/dev/null 2>&1
+          if git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" ci-results; then
+            echo "Published report to the ci-results branch."
+          else
+            echo "Could not publish the report to ci-results (non-fatal; artifacts and the Summary tab are unaffected)."
+          fi

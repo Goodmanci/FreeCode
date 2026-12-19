@@ -31,7 +31,7 @@ ATTEMPT_API="${ATTEMPT_API:-local}"       # set by the workflow step (33 / 34)
 
 BOOT_TIMEOUT="${BOOT_TIMEOUT:-360}"       # seconds to wait for sys.boot_completed
 INSTALL_TIMEOUT="${INSTALL_TIMEOUT:-150}" # per APK
-INSTR_TIMEOUT="${INSTR_TIMEOUT:-300}"     # ScreenshotTest run
+INSTR_TIMEOUT="${INSTR_TIMEOUT:-540}"     # ScreenshotTest run (many steps, each with a settle pause + PNG)
 
 ADB="$(command -v adb || echo "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}/platform-tools/adb")"
 
@@ -177,17 +177,43 @@ timeout "$INSTR_TIMEOUT" "$ADB" shell am instrument -w \
   "${TEST_PKG}/${RUNNER}" 2>&1 | tee instrument.log
 status=${PIPESTATUS[0]}
 
+# `am instrument` can exit 0 even when the test failed, so also treat the known
+# failure markers in its output as a nonzero status.
+if [[ "$status" -eq 0 ]] && grep -qE 'FAILURES!!!|INSTRUMENTATION_FAILED|Process crashed|shortMsg=' instrument.log 2>/dev/null; then
+  log "instrument.log contains a failure marker (FAILURES!!! / INSTRUMENTATION_FAILED / Process crashed / shortMsg=) although am instrument exited 0"
+  status=1
+fi
+
+# Keep the device-side diagnostics beside the screenshots: full logcat, the crash
+# buffer, and a final full-screen frame captured by the emulator itself.
+log "Saving logcat, crash buffer and final screen to $OUT"
+timeout 45 "$ADB" logcat -d -v threadtime > "$OUT/logcat.txt" 2>/dev/null || true
+timeout 45 "$ADB" logcat -d -b crash -v threadtime > "$OUT/crash.txt" 2>/dev/null || true
+timeout 45 "$ADB" exec-out screencap -p > "$OUT/final-screen.png" 2>/dev/null || true
+log "Saved $OUT/logcat.txt ($(wc -l < "$OUT/logcat.txt" 2>/dev/null | tr -d ' ') lines), $OUT/crash.txt ($(wc -l < "$OUT/crash.txt" 2>/dev/null | tr -d ' ') lines), $OUT/final-screen.png ($(wc -c < "$OUT/final-screen.png" 2>/dev/null | tr -d ' ') bytes)"
+
 log "Pulling screenshots from the app's private storage"
-# The debug build is debuggable, so `run-as` can read files/screenshots/*.png.
+# The debug build is debuggable, so `run-as` can read files/screenshots/*.png, report.txt
+# and observations.txt (per-interaction timings + per-screenshot layout audits).
 files="$("$ADB" shell run-as "$PKG" ls files/screenshots 2>/dev/null | tr -d '\r')"
 for f in $files; do
   case "$f" in
-    *.png)
+    *.png|report.txt|observations.txt)
       "$ADB" exec-out run-as "$PKG" cat "files/screenshots/$f" > "$OUT/$f"
       "$ADB" shell run-as "$PKG" rm -f "files/screenshots/$f" >/dev/null 2>&1 || true
       ;;
   esac
 done
+
+# The test's own step report (one PASS/FAIL line per step) goes into the progress log too,
+# so it shows up in the run summary and stays readable even when the test failed.
+if [ -s "$OUT/report.txt" ]; then
+  log "ScreenshotTest step report:"
+  sed 's/^/    /' "$OUT/report.txt" | tee -a "$PROGRESS"
+fi
+if [ -s "$OUT/observations.txt" ]; then
+  log "ScreenshotTest observations: $OUT/observations.txt ($(wc -l < "$OUT/observations.txt" | tr -d ' ') lines: per-interaction timings, scroll animation samples, per-screenshot layout audits)"
+fi
 
 # Keep the instrument log beside the PNGs so a failed run is debuggable from the artifact.
 if [ -f instrument.log ]; then cp instrument.log "$OUT/instrument.log" 2>/dev/null; fi
